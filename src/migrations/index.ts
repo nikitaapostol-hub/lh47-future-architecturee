@@ -26,6 +26,7 @@ import * as migration_20261120_100000_deadline_dec5 from './20261120_100000_dead
 import * as migration_20261120_120000_deadline_dec5_ru from './20261120_120000_deadline_dec5_ru';
 import * as migration_20261123_120000_award_nominations_ru from './20261123_120000_award_nominations_ru';
 import * as migration_20261125_170000_speaker_burunciuc from './20261125_170000_speaker_burunciuc';
+import * as migration_20261130_120000_nominations_title from './20261130_120000_nominations_title';
 
 export const migrations = [
   {
@@ -167,5 +168,10 @@ export const migrations = [
     up: migration_20261125_170000_speaker_burunciuc.up,
     down: migration_20261125_170000_speaker_burunciuc.down,
     name: '20261125_170000_speaker_burunciuc',
+  },
+  {
+    up: migration_20261130_120000_nominations_title.up,
+    down: migration_20261130_120000_nominations_title.down,
+    name: '20261130_120000_nominations_title',
   },
 ];
