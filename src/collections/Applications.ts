@@ -287,6 +287,7 @@ export const CommunityApplications: CollectionConfig = {
     txt('employment', 'Работает на себя или в компании', { max: 60 }),
     txt('field', 'Направление деятельности', { max: 200 }),
     txt('website', 'Сайт', { max: 300 }),
+    { name: 'websiteLink', type: 'ui', admin: { components: { Field: '/components/admin/FileLinks#FileLinks' } } } as Field,
     EMAIL(true),
     PHONE(true),
     STATUS,
@@ -350,6 +351,8 @@ export const AwardApplications: CollectionConfig = {
     EMAIL(false),
     PHONE(true),
     txt('desc', 'Описание проекта', { area: true, max: 5000 }),
+    // файлы и ссылка на материалы — кликабельным списком (само поле «Файлы проекта» ниже)
+    { name: 'fileLinks', type: 'ui', admin: { components: { Field: '/components/admin/FileLinks#FileLinks' } } } as Field,
     {
       name: 'files',
       type: 'textarea',
