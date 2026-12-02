@@ -6,10 +6,11 @@ export const isStudent = (d: any) => /студ/i.test(String(d?.track || ''))
 /** Ключ номинации заявки: русское название номинации, для студенческого конкурса — student. */
 export const nomKeyOfApp = (d: any) => (isStudent(d) ? STUDENT_KEY : String(d?.nomination || '').trim())
 
-/** Квота K по умолчанию (ТЗ, «Правила голосования»). */
+/** Сколько проектов выбирает член жюри в категории: 2–3 заявки — 1, 4–10 — 2, больше 10 — 3.
+    Категория с одной заявкой — «Допущен к награде / Не допущен». В админке квоту можно поменять. */
 export function defaultQuota(count: number) {
   if (count <= 3) return 1
-  if (count <= 9) return 2
+  if (count <= 10) return 2
   return 3
 }
 

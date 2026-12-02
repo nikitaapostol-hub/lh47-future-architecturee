@@ -1,7 +1,7 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 /* 02.12.2026 — голосование жюри премии.
-   Новые таблицы: раунды, члены жюри, бюллетени, отметки, журнал.
+   Новые таблицы: этапы голосования, члены жюри (коды), бюллетени, отметки, журнал.
    В заявках премии — поля «Для жюри» и статус «Финалист».
    Существующие заявки допускаются к голосованию, кроме отклонённых.
    Ничего не удаляет и не меняет в существующих данных, кроме нового поля jury_eligible.
@@ -31,8 +31,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"title" varchar NOT NULL,
   	"status" "enum_jury_rounds_status" DEFAULT 'draft' NOT NULL,
-  	"opens_at" timestamp(3) with time zone NOT NULL,
-  	"closes_at" timestamp(3) with time zone NOT NULL,
+  	"opens_at" timestamp(3) with time zone,
+  	"closes_at" timestamp(3) with time zone,
   	"show_authors" boolean DEFAULT true,
   	"allow_comments" boolean DEFAULT true,
   	"intro_ru" varchar,
@@ -41,9 +41,6 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   	"how_to_ru" varchar,
   	"how_to_ro" varchar,
   	"how_to_en" varchar,
-  	"invite_ru" varchar,
-  	"invite_ro" varchar,
-  	"invite_en" varchar,
   	"source_round_id" integer,
   	"numbers" jsonb,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -51,22 +48,15 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   );
   CREATE TABLE "jury_members" (
   	"id" serial PRIMARY KEY NOT NULL,
-  	"name" varchar NOT NULL,
-  	"email" varchar NOT NULL,
-  	"country" varchar,
+  	"name" varchar,
+  	"email" varchar,
   	"lang" "enum_jury_members_lang" DEFAULT 'ru',
-  	"title" varchar,
   	"note" varchar,
   	"active" boolean DEFAULT true,
-  	"deadline_override" timestamp(3) with time zone,
-  	"invited_at" timestamp(3) with time zone,
-  	"first_opened_at" timestamp(3) with time zone,
+  	"registered_at" timestamp(3) with time zone,
   	"last_seen_at" timestamp(3) with time zone,
-  	"failed_attempts" numeric DEFAULT 0,
-  	"locked_until" timestamp(3) with time zone,
-  	"token_hash" varchar,
   	"code_hash" varchar,
-  	"access_sealed" varchar,
+  	"code_sealed" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -126,8 +116,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "jury_rounds_source_round_idx" ON "jury_rounds" USING btree ("source_round_id");
   CREATE INDEX "jury_rounds_updated_at_idx" ON "jury_rounds" USING btree ("updated_at");
   CREATE INDEX "jury_rounds_created_at_idx" ON "jury_rounds" USING btree ("created_at");
-  CREATE UNIQUE INDEX "jury_members_email_idx" ON "jury_members" USING btree ("email");
-  CREATE UNIQUE INDEX "jury_members_token_hash_idx" ON "jury_members" USING btree ("token_hash");
+  CREATE UNIQUE INDEX "jury_members_code_hash_idx" ON "jury_members" USING btree ("code_hash");
   CREATE INDEX "jury_members_updated_at_idx" ON "jury_members" USING btree ("updated_at");
   CREATE INDEX "jury_members_created_at_idx" ON "jury_members" USING btree ("created_at");
   CREATE INDEX "jury_ballots_round_idx" ON "jury_ballots" USING btree ("round_id");

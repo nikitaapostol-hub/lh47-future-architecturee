@@ -1,8 +1,8 @@
 'use client'
 
 /* Голосование жюри — экраны (клиентская часть). Данные приходят готовыми со страницы,
-   изменения уходят в /api/jury/* сразу; интерфейс обновляется мгновенно и откатывается,
-   если сервер не сохранил. */
+   выбор уходит в /api/jury/* сразу; интерфейс обновляется мгновенно и откатывается,
+   если сервер не сохранил. Кнопка «Сохранить ответы» фиксирует, что член жюри закончил. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { DICTS, TZ, fmtDeadline, fmtWhen, type Dict, type JLang } from '../texts'
@@ -24,7 +24,7 @@ function useToast() {
   const show = useCallback((m: string) => {
     setMsg(m)
     clearTimeout(t.current)
-    t.current = setTimeout(() => setMsg(''), 3000)
+    t.current = setTimeout(() => setMsg(''), 3500)
   }, [])
   const el = msg ? (
     <div className="j-toast" role="status" aria-live="polite">
@@ -55,7 +55,6 @@ function markViewed(id: number) {
   } catch {}
 }
 
-/** Тихая подсказка «Уже выбрано 3 из 3…» при нажатии на неактивную кнопку. */
 function metaLine(c: { location: string; year: string; area: string }) {
   return [c.location, c.year, c.area].filter(Boolean).join(' · ')
 }
@@ -94,55 +93,29 @@ export function Header({ lang, home = '/jury', langs = true }: { lang: JLang; ho
   )
 }
 
-/* ——— 1. Вход ——— */
+/* ——— 1. Вход по коду ——— */
 
-export function Login({ token, lang }: { token: string; lang: JLang }) {
+export function CodeLogin({ lang }: { lang: JLang }) {
   const t = DICTS[lang]
   const router = useRouter()
-  const [digits, setDigits] = useState(['', '', '', '', '', ''])
+  const [code, setCode] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  const refs = useRef<(HTMLInputElement | null)[]>([])
-
-  const submit = async (d = digits) => {
-    const code = d.join('')
-    if (code.length < 6 || busy) {
-      refs.current[d.findIndex((x) => !x)]?.focus()
-      return
-    }
+  const fmt = (v: string) => {
+    const c = v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)
+    return c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c
+  }
+  const submit = async () => {
+    if (busy) return
     setBusy(true)
-    const r = await api('/api/jury/login', 'POST', { token, code })
+    const r = await api('/api/jury/login', 'POST', { code })
     setBusy(false)
     if (r.ok) {
-      router.replace('/jury')
       router.refresh()
       return
     }
-    if (r.status === 429) setErr(t.locked)
-    else if (r.status === 401) setErr(t.codeWrong(r.data.left ?? 0))
-    else setErr(t.locked)
-    setDigits(['', '', '', '', '', ''])
-    refs.current[0]?.focus()
+    setErr(r.status === 401 ? t.codeWrong(r.data.left ?? 0) : t.locked)
   }
-
-  const put = (i: number, v: string) => {
-    const only = v.replace(/\D/g, '')
-    if (only.length > 1) {
-      const next = [...digits]
-      only.slice(0, 6 - i).split('').forEach((c, k) => (next[i + k] = c))
-      setDigits(next)
-      const last = Math.min(5, i + only.length)
-      refs.current[last]?.focus()
-      if (next.every(Boolean)) submit(next)
-      return
-    }
-    const next = [...digits]
-    next[i] = only
-    setDigits(next)
-    if (only && i < 5) refs.current[i + 1]?.focus()
-    if (next.every(Boolean)) submit(next)
-  }
-
   return (
     <main className="j-wrap j-login">
       <form
@@ -153,40 +126,30 @@ export function Login({ token, lang }: { token: string; lang: JLang }) {
         noValidate
       >
         <h1>{t.title}</h1>
-        <div className={`j-otp ${err ? 'err' : ''}`} role="group" aria-label={t.codeLabel}>
-          {digits.map((d, i) => (
-            <input
-              key={i}
-              ref={(el) => {
-                refs.current[i] = el
-              }}
-              value={d}
-              inputMode="numeric"
-              autoComplete={i === 0 ? 'one-time-code' : 'off'}
-              aria-label={`${t.codeLabel} ${i + 1}`}
-              autoFocus={i === 0}
-              onChange={(e) => put(i, e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Backspace' && !digits[i] && i > 0) refs.current[i - 1]?.focus()
-                if (e.key === 'ArrowLeft' && i > 0) refs.current[i - 1]?.focus()
-                if (e.key === 'ArrowRight' && i < 5) refs.current[i + 1]?.focus()
-              }}
-              onPaste={(e) => {
-                const v = e.clipboardData.getData('text')
-                if (/\d/.test(v)) {
-                  e.preventDefault()
-                  put(0, v)
-                }
-              }}
-            />
-          ))}
-        </div>
+        <label className="j-field">
+          <span>{t.code}</span>
+          <input
+            className={`j-code ${err ? 'err' : ''}`}
+            value={code}
+            onChange={(e) => {
+              setCode(fmt(e.target.value))
+              setErr('')
+            }}
+            autoFocus
+            autoCapitalize="characters"
+            autoComplete="one-time-code"
+            spellCheck={false}
+            inputMode="text"
+            placeholder="XXXX-XXXX"
+            aria-invalid={Boolean(err)}
+          />
+        </label>
         {err && (
           <p className="j-err" role="alert">
             {err}
           </p>
         )}
-        <button className={`j-btn dark lg block ${busy ? 'busy' : ''}`} type="submit" disabled={busy}>
+        <button className={`j-btn dark lg block ${busy ? 'busy' : ''}`} type="submit" disabled={busy || code.replace('-', '').length < 8}>
           {t.signIn}
         </button>
       </form>
@@ -194,46 +157,134 @@ export function Login({ token, lang }: { token: string; lang: JLang }) {
   )
 }
 
-/* ——— состояние раунда ——— */
+/* ——— 1а. Регистрация (один раз) ——— */
 
-export function RoundState({ lang, state, opensAt }: { lang: JLang; state: string; opensAt: string | null }) {
+export function Register({ lang }: { lang: JLang }) {
+  const t = DICTS[lang]
+  const router = useRouter()
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const submit = async () => {
+    if (busy || name.trim().length < 2) return
+    setBusy(true)
+    const r = await api('/api/jury/register', 'POST', { name, email })
+    setBusy(false)
+    if (r.ok || r.status === 409) {
+      router.refresh()
+      return
+    }
+    setErr(r.data?.error === 'email' ? t.emailBad : t.saveError)
+  }
+  return (
+    <main className="j-wrap j-login">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          submit()
+        }}
+        noValidate
+      >
+        <h1>{t.title}</h1>
+        <label className="j-field">
+          <span>{t.name}</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} autoFocus autoComplete="name" maxLength={120} required />
+        </label>
+        <label className="j-field">
+          <span>{t.email}</span>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={200} />
+        </label>
+        {err && (
+          <p className="j-err" role="alert">
+            {err}
+          </p>
+        )}
+        <button className={`j-btn dark lg block ${busy ? 'busy' : ''}`} type="submit" disabled={busy || name.trim().length < 2}>
+          {t.next}
+        </button>
+      </form>
+    </main>
+  )
+}
+
+/* ——— состояние этапа ——— */
+
+export function RoundState({ lang, state, opensAt, waiting }: { lang: JLang; state: string; opensAt: string | null; waiting?: boolean }) {
   const t = DICTS[lang]
   const [tz, setTz] = useState(TZ)
   useEffect(() => setTz(userTz()), [])
+  const text = waiting ? t.thanks : state === 'before' && opensAt ? t.opens(fmtWhen(opensAt, lang, tz)) : state === 'closed' ? t.closed : t.title
   return (
     <main className="j-wrap j-page">
       <div className="j-hello">
-        <h1>{state === 'before' && opensAt ? t.opens(fmtWhen(opensAt, lang, tz)) : state === 'closed' ? t.closed : t.title}</h1>
+        <h1 style={{ fontSize: 'clamp(22px, 4vw, 32px)', lineHeight: 1.25 }}>{text}</h1>
       </div>
     </main>
   )
 }
 
-/* ——— 2. Главная ——— */
+/* ——— 2. Главная: категории и «Сохранить ответы» ——— */
 
 type HomeData = {
-  state: string; deadline: string | null; opensAt: string | null; submittedAt: string | null
+  state: string; final: boolean; deadline: string | null; submittedAt: string | null
   firstName: string; intro: string; howTo: string[]
   noms: { idx: number; title: string; count: number; quota: number; single: boolean; picked: number; status: string }[]
 }
 
-function statusChip(t: Dict, n: { status: string; picked: number; quota: number; single: boolean; count: number }) {
-  if (n.status === 'abst') return <span className="j-chip abst">{n.single ? t.notChoose : t.stAbst}</span>
+function statusChip(t: Dict, n: { status: string; picked: number; quota: number; single: boolean }, missing: boolean) {
+  if (missing) return <span className="j-chip need">{t.stNew}</span>
+  if (n.status === 'abst') return <span className="j-chip abst">{n.single ? t.notAdmitted : t.stAbst}</span>
   if (n.status === 'new') return <span className="j-chip">{t.stNew}</span>
+  if (n.single) return <span className="j-chip done">{t.admitted}</span>
   if (n.status === 'partial') return <span className="j-chip partial">{t.stPartial(n.picked, n.quota)}</span>
   return <span className="j-chip done">{t.stDone}</span>
 }
 
 export function Home({ lang, d }: { lang: JLang; d: HomeData }) {
   const t = DICTS[lang]
+  const router = useRouter()
   const [tz, setTz] = useState(TZ)
+  const [missing, setMissing] = useState<string[]>([])
+  const [busy, setBusy] = useState(false)
+  const [editing, setEditing] = useState(false)
   useEffect(() => setTz(userTz()), [])
   const done = d.noms.filter((n) => n.status !== 'new').length
   const all = d.noms.length
-  const ready = all > 0 && done === all
+
+  if (d.submittedAt && !editing) {
+    return (
+      <main className="j-wrap j-page">
+        <div className="j-hello">
+          <h1 style={{ fontSize: 'clamp(22px, 4vw, 32px)', lineHeight: 1.25 }}>{t.thanks}</h1>
+        </div>
+        <div className="j-cta">
+          <button type="button" className="j-btn" onClick={() => setEditing(true)}>
+            {t.edit}
+          </button>
+        </div>
+      </main>
+    )
+  }
+
+  const save = async () => {
+    if (busy) return
+    setBusy(true)
+    const r = await api('/api/jury/submit', 'POST')
+    setBusy(false)
+    if (r.ok) {
+      setMissing([])
+      setEditing(false)
+      router.refresh()
+      return
+    }
+    if (r.status === 409 && Array.isArray(r.data?.missing)) setMissing(r.data.missing)
+  }
+
   return (
     <main className="j-wrap j-page">
       <div className="j-hello">
+        {d.final && <span className="j-stage-tag">{t.final}</span>}
         <h1>{t.hello(d.firstName)}</h1>
         {d.deadline && <p>{t.lead(fmtDeadline(d.deadline, lang, tz))}</p>}
         {d.intro && <p>{d.intro}</p>}
@@ -260,25 +311,31 @@ export function Home({ lang, d }: { lang: JLang; d: HomeData }) {
         </div>
       </div>
       <div className="j-noms">
-        {d.noms.map((n) => (
-          <a key={n.idx} className="j-nom" href={`/jury/n/${n.idx}`}>
-            <h2>{n.title}</h2>
-            <span className="j-muted">
-              {t.projects(n.count)}
-              {n.single ? '' : ` · ${t.upTo(n.quota)}`}
-            </span>
-            {statusChip(t, n)}
-          </a>
-        ))}
+        {d.noms.map((n) => {
+          const miss = missing.includes(n.title) && n.status === 'new'
+          return (
+            <a key={n.idx} className={`j-nom ${miss ? 'need' : ''}`} href={`/jury/n/${n.idx}`}>
+              <h2>
+                <span className="j-num">{n.idx}.</span> {n.title}
+              </h2>
+              <span className="j-muted">
+                {t.projects(n.count)}
+                {n.single ? '' : ` · ${t.upTo(n.quota)}`}
+              </span>
+              {statusChip(t, n, miss)}
+            </a>
+          )
+        })}
       </div>
-      <div className="j-cta">
-        {ready ? (
-          <a className="j-btn dark lg" href="/jury/review">
-            {t.reviewSend}
-          </a>
-        ) : (
-          <button className="j-btn lg" type="button" aria-disabled="true">
-            {t.reviewSend}
+      <div className="j-cta" style={{ display: 'grid', gap: 12, justifyItems: 'start' }}>
+        {missing.length > 0 && (
+          <p className="j-err" role="alert">
+            {t.missing(missing.join(', '))}
+          </p>
+        )}
+        {d.state === 'open' && (
+          <button type="button" className={`j-btn dark lg ${busy ? 'busy' : ''}`} onClick={save}>
+            {t.save}
           </button>
         )}
       </div>
@@ -286,242 +343,17 @@ export function Home({ lang, d }: { lang: JLang; d: HomeData }) {
   )
 }
 
-/* ——— 3. Номинация ——— */
+/* ——— 3. Категория: проекты списком, каждый раскрывается ——— */
 
 type CardT = { id: number; num: string; title: string; authors: string; org: string; location: string; year: string; area: string; cover: string | null }
+type Proj = CardT & { desc: string; links: string[]; faculty: string; student: boolean; files: { fileId: string; kind: string; name: string }[] }
 type NomData = {
-  state: string
+  state: string; final: boolean; allowComments: boolean
   nom: { idx: number; title: string; description: string; quota: number; single: boolean; picks: number[]; conflicts: number[]; abstained: boolean }
   cards: CardT[]
 }
 
-/** Выбор проекта: мгновенно в интерфейсе, откат при ошибке. */
-function usePicks(lang: JLang, init: { picks: number[]; abstained: boolean }, quota: number, readOnly: boolean) {
-  const t = DICTS[lang]
-  const router = useRouter()
-  const toast = useToast()
-  const [picks, setPicks] = useState<number[]>(init.picks)
-  const [abst, setAbst] = useState(init.abstained)
-  useEffect(() => {
-    setPicks(init.picks)
-    setAbst(init.abstained)
-  }, [init.picks, init.abstained])
-
-  const toggle = async (id: number) => {
-    if (readOnly) return
-    const on = picks.includes(id)
-    if (!on && picks.length >= quota) {
-      toast.show(t.quotaFull(quota))
-      return
-    }
-    const prev = { picks, abst }
-    setPicks(on ? picks.filter((x) => x !== id) : [...picks, id])
-    if (!on) setAbst(false)
-    const r = await api(`/api/jury/marks/${id}`, 'PUT', { kind: on ? 'none' : 'pick' })
-    if (!r.ok) {
-      setPicks(prev.picks)
-      setAbst(prev.abst)
-      toast.show(r.data?.error === 'quota' ? t.quotaFull(quota) : t.saveError)
-      return
-    }
-    router.refresh()
-  }
-  const abstain = async (idx: number, on: boolean) => {
-    if (readOnly) return
-    const prev = { picks, abst }
-    setAbst(on)
-    if (on) setPicks([])
-    const r = await api(`/api/jury/abstain/${idx}`, 'PUT', { on })
-    if (!r.ok) {
-      setPicks(prev.picks)
-      setAbst(prev.abst)
-      toast.show(t.saveError)
-      return
-    }
-    router.refresh()
-  }
-  return { picks, abst, toggle, abstain, toast }
-}
-
-function PickButton({ t, on, full, disabled, onClick, big }: { t: Dict; on: boolean; full: boolean; disabled: boolean; onClick: () => void; big?: boolean }) {
-  const dis = disabled || (full && !on)
-  return (
-    <button
-      type="button"
-      className={`j-btn pick ${on ? 'on' : ''} ${big ? 'lg block' : ''}`}
-      aria-pressed={on}
-      aria-disabled={dis || undefined}
-      onClick={onClick}
-    >
-      {on ? (big ? t.selectedBig : t.selected) : big ? t.selectBig : t.select}
-    </button>
-  )
-}
-
-export function Nomination({ lang, d }: { lang: JLang; d: NomData }) {
-  const t = DICTS[lang]
-  const ro = d.state !== 'open'
-  const { picks, abst, toggle, abstain, toast } = usePicks(lang, d.nom, d.nom.quota, ro)
-  const [filter, setFilter] = useState<'all' | 'picked' | 'unseen'>('all')
-  const [viewed, setViewed] = useState<number[]>([])
-  useEffect(() => setViewed(readViewed()), [])
-  const full = picks.length >= d.nom.quota
-  const onClickPick = (id: number) => {
-    if (ro) return
-    if (d.nom.conflicts.includes(id)) return
-    toggle(id)
-  }
-
-  const counter = abst ? <span>{d.nom.single ? t.notChoose : t.stAbst}</span> : <span className="j-count">{t.picked(picks.length, d.nom.quota)}</span>
-
-  const head = (
-    <div className="j-nhead">
-      <h1>{d.nom.title}</h1>
-      {d.nom.description && <p className="desc">{d.nom.description}</p>}
-    </div>
-  )
-
-  if (d.nom.single && d.cards[0]) {
-    const c = d.cards[0]
-    const worthy = picks.includes(c.id)
-    const conf = d.nom.conflicts.includes(c.id)
-    return (
-      <>
-        <main className="j-wrap j-page">
-          {head}
-          <div className="j-single">
-            <a className="j-media" href={`/jury/p/${c.id}`} style={{ display: 'block' }}>
-              {c.cover ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={img(c.cover, 1600)} alt={t.alt(c.num, 1, 1)} />
-              ) : (
-                <span className="j-nofiles">{t.noFiles}</span>
-              )}
-            </a>
-            <div style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
-              <span className="j-num">№ {c.num}</span>
-              <h2 style={{ fontSize: 24 }}>
-                <a href={`/jury/p/${c.id}`} style={{ textDecoration: 'none' }}>
-                  {c.title}
-                </a>
-              </h2>
-              {byLine(c) && <p>{byLine(c)}</p>}
-              {metaLine(c) && <p className="j-muted">{metaLine(c)}</p>}
-              <div className="j-two">
-                <button type="button" className={`j-btn pick ${worthy ? 'on' : ''}`} aria-pressed={worthy} aria-disabled={ro || conf || undefined} onClick={() => !ro && !conf && toggle(c.id)}>
-                  {t.worthy}
-                  {worthy ? ' ✓' : ''}
-                </button>
-                <button type="button" className={`j-btn ${abst ? 'dark' : ''}`} aria-pressed={abst} aria-disabled={ro || undefined} onClick={() => abstain(d.nom.idx, !abst)}>
-                  {t.notChoose}
-                  {abst ? ' ✓' : ''}
-                </button>
-              </div>
-            </div>
-          </div>
-        </main>
-        <div className="j-dock">
-          <div className="j-wrap">
-            <span className="info" />
-            <a className="j-btn dark" href="/jury">
-              {t.done}
-            </a>
-          </div>
-        </div>
-        {toast.el}
-      </>
-    )
-  }
-
-  let list = d.cards
-  if (filter === 'picked') list = list.filter((c) => picks.includes(c.id))
-  if (filter === 'unseen') list = list.filter((c) => !viewed.includes(c.id))
-
-  return (
-    <>
-      <main className="j-wrap j-page">
-        {head}
-        <div className="j-bar-row">
-          <p aria-live="polite">{counter}</p>
-          <div className="j-filters" role="group">
-            {(
-              [
-                ['all', t.fAll],
-                ['picked', t.fPicked],
-                ['unseen', t.fUnseen],
-              ] as const
-            ).map(([v, l]) => (
-              <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)}>
-                {l}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="j-grid">
-          {list.map((c) => {
-            const on = picks.includes(c.id)
-            const conf = d.nom.conflicts.includes(c.id)
-            return (
-              <article key={c.id} className={`j-card ${on ? 'sel' : ''}`}>
-                <div className="j-media">
-                  {c.cover ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={img(c.cover, 480)} alt={t.alt(c.num, 1, 1)} loading="lazy" decoding="async" />
-                  ) : (
-                    <span className="j-nofiles">{t.noFiles}</span>
-                  )}
-                  {on && (
-                    <span className="j-check" aria-hidden="true">
-                      ✓
-                    </span>
-                  )}
-                  {viewed.includes(c.id) && <span className="j-seen" aria-hidden="true" />}
-                </div>
-                <span className="j-num">№ {c.num}</span>
-                <h3>
-                  <a href={`/jury/p/${c.id}`}>{c.title || '—'}</a>
-                </h3>
-                {byLine(c) && <p className="by">{byLine(c)}</p>}
-                {metaLine(c) && <p className="meta">{metaLine(c)}</p>}
-                <div className="act">
-                  <PickButton t={t} on={on} full={full} disabled={ro || conf} onClick={() => (full && !on ? toast.show(t.quotaFull(d.nom.quota)) : onClickPick(c.id))} />
-                </div>
-                {conf && <p className="j-hint">{t.conflict}</p>}
-              </article>
-            )
-          })}
-        </div>
-        {!ro && !abst && (
-          <div className="j-abstain">
-            <button type="button" className="j-link j-muted" onClick={() => abstain(d.nom.idx, true)}>
-              {t.abstain}
-            </button>
-          </div>
-        )}
-      </main>
-      <div className="j-dock">
-        <div className="j-wrap">
-          <span className="info">{counter}</span>
-          <a className="j-btn dark" href="/jury">
-            {t.done}
-          </a>
-        </div>
-      </div>
-      {toast.el}
-    </>
-  )
-}
-
-/* ——— 4. Проект ——— */
-
-type ProjData = {
-  state: string; allowComments: boolean
-  nom: { idx: number; title: string; quota: number; single: boolean; picks: number[]; abstained: boolean }
-  project: CardT & { desc: string; links: string[]; faculty: string; student: boolean; files: { fileId: string; kind: string; name: string }[] }
-  picked: boolean; conflict: boolean; comment: string; prevId: number | null; nextId: number | null
-}
-
-function Gallery({ t, p }: { t: Dict; p: ProjData['project'] }) {
+function Gallery({ t, p }: { t: Dict; p: Proj }) {
   const items = p.files.filter((f) => f.kind === 'image' || f.kind === 'pdf')
   const images = items.filter((f) => f.kind === 'image')
   const [i, setI] = useState(0)
@@ -670,309 +502,348 @@ function ZipRow({ t, f }: { t: Dict; f: { fileId: string; name: string } }) {
   )
 }
 
-export function ProjectScreen({ lang, d, preview = false }: { lang: JLang; d: ProjData; preview?: boolean }) {
+
+/** Всё о проекте: галерея, файлы, сведения, описание, ссылки. Используется в списке категории
+    и в «Посмотреть глазами жюри». */
+export function ProjectDetails({ lang, p, nomTitle }: { lang: JLang; p: Proj; nomTitle: string }) {
   const t = DICTS[lang]
-  const router = useRouter()
-  const toast = useToast()
-  const ro = preview || d.state !== 'open'
-  const p = d.project
-  const [picked, setPicked] = useState(d.picked)
-  const [conflict, setConflict] = useState(d.conflict)
-  const [count, setCount] = useState(d.nom.picks.length)
-  const [comment, setComment] = useState(d.comment)
   const [clamp, setClamp] = useState(true)
-  const saveT = useRef<any>(null)
-  useEffect(() => {
-    setPicked(d.picked)
-    setConflict(d.conflict)
-    setCount(d.nom.picks.length)
-  }, [d.picked, d.conflict, d.nom.picks.length])
-  useEffect(() => {
-    if (!preview) markViewed(p.id)
-  }, [p.id, preview])
-
-  // ← → — соседние проекты номинации, Esc — назад к номинации
-  useEffect(() => {
-    if (preview) return
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest('input,textarea')) return
-      if (e.key === 'ArrowLeft' && d.prevId) router.push(`/jury/p/${d.prevId}`)
-      if (e.key === 'ArrowRight' && d.nextId) router.push(`/jury/p/${d.nextId}`)
-      if (e.key === 'Escape') router.push(`/jury/n/${d.nom.idx}`)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [d.prevId, d.nextId, d.nom.idx, router, preview])
-
-  const full = !picked && count >= d.nom.quota
-  const send = async (kind: 'pick' | 'conflict' | 'none', rollback: () => void, extra: object = {}) => {
-    const r = await api(`/api/jury/marks/${p.id}`, 'PUT', { kind, ...extra })
-    if (!r.ok) {
-      rollback()
-      toast.show(r.data?.error === 'quota' ? t.quotaFull(d.nom.quota) : t.saveError)
-      return false
-    }
-    if (typeof r.data?.picked === 'number') setCount(r.data.picked)
-    router.refresh()
-    return true
-  }
-  const togglePick = () => {
-    if (ro || conflict) return
-    if (full) {
-      toast.show(t.quotaFull(d.nom.quota))
-      return
-    }
-    const was = picked
-    setPicked(!was)
-    setCount(count + (was ? -1 : 1))
-    send(was ? 'none' : 'pick', () => {
-      setPicked(was)
-      setCount(count)
-    })
-  }
-  const toggleConflict = () => {
-    if (ro) return
-    const was = conflict
-    const wasPicked = picked
-    setConflict(!was)
-    if (!was && picked) {
-      setPicked(false)
-      setCount(count - 1)
-    }
-    send(was ? 'none' : 'conflict', () => {
-      setConflict(was)
-      setPicked(wasPicked)
-      setCount(count)
-    })
-  }
-  const onComment = (v: string) => {
-    setComment(v)
-    clearTimeout(saveT.current)
-    saveT.current = setTimeout(() => send('pick', () => {}, { comment: v }), 600)
-  }
-
   const zip = p.files.filter((f) => f.kind === 'zip' || f.kind === 'other')
   const longDesc = p.desc.length > 500 || p.desc.split('\n').length > 8
-
   return (
-    <>
-      <main className="j-wrap j-page">
-        {!preview && (
-          <a className="j-link j-muted" href={`/jury/n/${d.nom.idx}`}>
-            ← {t.backNom}
-          </a>
+    <div className="j-proj">
+      <div style={{ minWidth: 0 }}>
+        <Gallery t={t} p={p} />
+        {zip.map((f) => (
+          <ZipRow key={f.fileId} t={t} f={f} />
+        ))}
+      </div>
+      <div>
+        <dl className="j-facts" style={{ marginTop: 0 }}>
+          {p.authors && (
+            <>
+              <dt>{t.f.authors}</dt>
+              <dd>{p.authors}</dd>
+            </>
+          )}
+          {p.org && (
+            <>
+              <dt>{p.student ? t.f.school : t.f.company}</dt>
+              <dd>{p.org}</dd>
+            </>
+          )}
+          {p.faculty && (
+            <>
+              <dt>{t.f.faculty}</dt>
+              <dd>{p.faculty}</dd>
+            </>
+          )}
+          <dt>{t.f.nomination}</dt>
+          <dd>{nomTitle}</dd>
+          {p.location && (
+            <>
+              <dt>{t.f.location}</dt>
+              <dd>{p.location}</dd>
+            </>
+          )}
+          {p.year && (
+            <>
+              <dt>{t.f.year}</dt>
+              <dd>{p.year}</dd>
+            </>
+          )}
+          {p.area && (
+            <>
+              <dt>{t.f.area}</dt>
+              <dd>{p.area}</dd>
+            </>
+          )}
+        </dl>
+        {p.desc && (
+          <>
+            <p className={`j-desc ${longDesc && clamp ? 'clamp' : ''}`}>
+              {p.desc.split(/((?:https?:\/\/|www\.)[^\s<>"')]+)/gi).map((part, k) =>
+                k % 2 ? (
+                  <a key={k} href={/^https?:/i.test(part) ? part : 'https://' + part} target="_blank" rel="noreferrer noopener" style={{ wordBreak: 'break-all' }}>
+                    {part}
+                  </a>
+                ) : (
+                  part
+                ),
+              )}
+            </p>
+            {longDesc && clamp && (
+              <button type="button" className="j-link" onClick={() => setClamp(false)}>
+                {t.readMore}
+              </button>
+            )}
+          </>
         )}
-        <div className="j-proj">
-          <div style={{ minWidth: 0 }}>
-            <Gallery t={t} p={p} />
-            {zip.map((f) => (
-              <ZipRow key={f.fileId} t={t} f={f} />
+        {p.links.length > 0 && (
+          <div style={{ marginTop: 14, display: 'grid', gap: 4 }}>
+            <span className="j-muted">{t.materials}</span>
+            {p.links.map((u) => (
+              <a key={u} href={u} target="_blank" rel="noreferrer noopener" style={{ wordBreak: 'break-all' }}>
+                {u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]} ↗
+              </a>
             ))}
           </div>
-          <aside>
-            <div className="j-ptitle">
-              <span className="j-num">
-                № {p.num} · {d.nom.title}
-              </span>
-              <h1>{p.title || '—'}</h1>
-            </div>
-            <dl className="j-facts">
-              {p.authors && (
-                <>
-                  <dt>{t.f.authors}</dt>
-                  <dd>{p.authors}</dd>
-                </>
-              )}
-              {p.org && (
-                <>
-                  <dt>{p.student ? t.f.school : t.f.company}</dt>
-                  <dd>{p.org}</dd>
-                </>
-              )}
-              {p.faculty && (
-                <>
-                  <dt>{t.f.faculty}</dt>
-                  <dd>{p.faculty}</dd>
-                </>
-              )}
-              <dt>{t.f.nomination}</dt>
-              <dd>{d.nom.title}</dd>
-              {p.location && (
-                <>
-                  <dt>{t.f.location}</dt>
-                  <dd>{p.location}</dd>
-                </>
-              )}
-              {p.year && (
-                <>
-                  <dt>{t.f.year}</dt>
-                  <dd>{p.year}</dd>
-                </>
-              )}
-              {p.area && (
-                <>
-                  <dt>{t.f.area}</dt>
-                  <dd>{p.area}</dd>
-                </>
-              )}
-            </dl>
-            {p.desc && (
-              <>
-                <p className={`j-desc ${longDesc && clamp ? 'clamp' : ''}`}>
-                  {p.desc.split(/((?:https?:\/\/|www\.)[^\s<>"')]+)/gi).map((part, k) =>
-                    k % 2 ? (
-                      <a key={k} href={/^https?:/i.test(part) ? part : 'https://' + part} target="_blank" rel="noreferrer noopener" style={{ wordBreak: 'break-all' }}>
-                        {part}
-                      </a>
-                    ) : (
-                      part
-                    ),
-                  )}
-                </p>
-                {longDesc && clamp && (
-                  <button type="button" className="j-link" onClick={() => setClamp(false)}>
-                    {t.readMore}
-                  </button>
-                )}
-              </>
-            )}
-            {p.links.length > 0 && (
-              <div style={{ marginTop: 14, display: 'grid', gap: 4 }}>
-                <span className="j-muted">{t.materials}</span>
-                {p.links.map((u) => (
-                  <a key={u} href={u} target="_blank" rel="noreferrer noopener" style={{ wordBreak: 'break-all' }}>
-                    {u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]} ↗
-                  </a>
-                ))}
-              </div>
-            )}
-            {!preview && (
-              <div className="j-pick">
-                <PickButton t={t} on={picked} full={full} disabled={ro || conflict} onClick={togglePick} big />
-                {full && !ro && !conflict && <p className="j-hint">{t.quotaFull(d.nom.quota)}</p>}
-                {picked && d.allowComments && (
-                  <div className="j-comment">
-                    <label htmlFor="jury-comment">{t.comment}</label>
-                    <textarea id="jury-comment" maxLength={500} value={comment} readOnly={ro} onChange={(e) => onComment(e.target.value)} />
-                    <span className="n">{comment.length}/500</span>
-                  </div>
-                )}
-                <label className="j-conflict">
-                  <input type="checkbox" checked={conflict} disabled={ro} onChange={toggleConflict} />
-                  {t.conflict}
-                </label>
-              </div>
-            )}
-          </aside>
-        </div>
-        {!preview && (
-          <nav className="j-pnav">
-            {d.prevId ? (
-              <a className="j-btn" href={`/jury/p/${d.prevId}`}>
-                {t.prev}
-              </a>
-            ) : (
-              <span />
-            )}
-            {d.nextId ? (
-              <a className="j-btn" href={`/jury/p/${d.nextId}`}>
-                {t.next}
-              </a>
-            ) : (
-              <span />
-            )}
-          </nav>
         )}
-      </main>
-      {toast.el}
-    </>
+      </div>
+    </div>
   )
 }
 
-/* ——— 5. Проверка и отправка ——— */
-
-type ReviewData = {
-  state: string; deadline: string | null; submittedAt: string | null
-  noms: { idx: number; title: string; single: boolean; abstained: boolean; status: string; picks: CardT[] }[]
+function Star({ on }: { on: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    </svg>
+  )
 }
 
-export function Review({ lang, d }: { lang: JLang; d: ReviewData }) {
+export function Nomination({ lang, d }: { lang: JLang; d: NomData }) {
   const t = DICTS[lang]
   const router = useRouter()
   const toast = useToast()
-  const [tz, setTz] = useState(TZ)
-  const [busy, setBusy] = useState(false)
-  const [sentAt, setSentAt] = useState(d.submittedAt)
-  useEffect(() => setTz(userTz()), [])
-  useEffect(() => setSentAt(d.submittedAt), [d.submittedAt])
   const ro = d.state !== 'open'
-  const ready = d.noms.every((n) => n.status !== 'new')
+  const [picks, setPicks] = useState<number[]>(d.nom.picks)
+  const [conflicts, setConflicts] = useState<number[]>(d.nom.conflicts)
+  const [abst, setAbst] = useState(d.nom.abstained)
+  const [open, setOpen] = useState<number | null>(d.nom.single ? d.cards[0]?.id ?? null : null)
+  const [details, setDetails] = useState<Record<number, { project: Proj; comment: string } | 'loading' | 'error'>>({})
+  const [filter, setFilter] = useState<'all' | 'picked' | 'unseen'>('all')
+  const [viewed, setViewed] = useState<number[]>([])
+  const saveT = useRef<any>(null)
+  useEffect(() => setViewed(readViewed()), [])
+  useEffect(() => {
+    setPicks(d.nom.picks)
+    setConflicts(d.nom.conflicts)
+    setAbst(d.nom.abstained)
+  }, [d.nom.picks, d.nom.conflicts, d.nom.abstained])
 
-  const submit = async () => {
-    if (!ready || busy || ro) return
-    setBusy(true)
-    const r = await api('/api/jury/submit', 'POST')
-    setBusy(false)
+  const load = useCallback(
+    async (id: number) => {
+      if (details[id] && details[id] !== 'error') return
+      setDetails((x) => ({ ...x, [id]: 'loading' }))
+      const r = await api(`/api/jury/projects/${id}`, 'GET')
+      setDetails((x) => ({ ...x, [id]: r.ok ? { project: r.data.project, comment: r.data.comment || '' } : 'error' }))
+    },
+    [details],
+  )
+  useEffect(() => {
+    if (open != null) {
+      load(open)
+      markViewed(open)
+      setViewed(readViewed())
+    }
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const full = picks.length >= d.nom.quota
+  const mark = async (id: number, kind: 'pick' | 'conflict' | 'none', extra: object = {}) => {
+    const prev = { picks, conflicts, abst }
+    if (kind === 'pick') {
+      setPicks((p) => (p.includes(id) ? p : [...p, id]))
+      setConflicts((c) => c.filter((x) => x !== id))
+      setAbst(false)
+    } else if (kind === 'conflict') {
+      setConflicts((c) => [...c, id])
+      setPicks((p) => p.filter((x) => x !== id))
+    } else {
+      setPicks((p) => p.filter((x) => x !== id))
+      setConflicts((c) => c.filter((x) => x !== id))
+    }
+    const r = await api(`/api/jury/marks/${id}`, 'PUT', { kind, ...extra })
     if (!r.ok) {
+      setPicks(prev.picks)
+      setConflicts(prev.conflicts)
+      setAbst(prev.abst)
+      toast.show(r.data?.error === 'quota' ? t.quotaFull(d.nom.quota) : t.saveError)
+      return
+    }
+    router.refresh()
+  }
+  const togglePick = (id: number) => {
+    if (ro) return
+    const on = picks.includes(id)
+    if (!on && conflicts.includes(id)) return
+    if (!on && full) {
+      if (d.nom.quota === 1 && picks.length === 1) {
+        // при квоте 1 выбор просто переходит на другой проект
+        const prev = picks[0]
+        mark(prev, 'none').then(() => mark(id, 'pick'))
+        return
+      }
+      toast.show(t.quotaFull(d.nom.quota))
+      return
+    }
+    mark(id, on ? 'none' : 'pick')
+  }
+  const abstain = async (on: boolean) => {
+    if (ro) return
+    const prev = { picks, abst }
+    setAbst(on)
+    if (on) setPicks([])
+    const r = await api(`/api/jury/abstain/${d.nom.idx}`, 'PUT', { on })
+    if (!r.ok) {
+      setPicks(prev.picks)
+      setAbst(prev.abst)
       toast.show(t.saveError)
       return
     }
-    setSentAt(r.data.submittedAt)
     router.refresh()
   }
+  const onComment = (id: number, v: string) => {
+    setDetails((x) => {
+      const cur = x[id]
+      return cur && typeof cur === 'object' ? { ...x, [id]: { ...cur, comment: v } } : x
+    })
+    clearTimeout(saveT.current)
+    saveT.current = setTimeout(() => mark(id, 'pick', { comment: v }), 600)
+  }
+
+  let list = d.cards
+  if (filter === 'picked') list = list.filter((c) => picks.includes(c.id))
+  if (filter === 'unseen') list = list.filter((c) => !viewed.includes(c.id))
+
+  const counter = abst ? (
+    <span>{d.nom.single ? t.notAdmitted : t.stAbst}</span>
+  ) : d.nom.single ? (
+    <span className="j-count">{picks.length ? t.admitted : ''}</span>
+  ) : (
+    <span className="j-count">★ {t.picked(picks.length, d.nom.quota)}</span>
+  )
 
   return (
     <>
       <main className="j-wrap j-page">
         <div className="j-nhead">
-          <h1>{ro ? t.closed : t.review}</h1>
+          {d.final && <span className="j-stage-tag">{t.final}</span>}
+          <h1>{d.nom.title}</h1>
+          {d.nom.description && <p className="desc">{d.nom.description}</p>}
         </div>
-        <div className="j-rv">
-          {d.noms.map((n) => (
-            <div key={n.idx} className={`j-rv-item ${n.status === 'new' ? 'need' : ''}`}>
-              <div className="j-rv-head">
-                <h2>{n.title}</h2>
-                {!ro && (
-                  <a className="j-link" href={`/jury/n/${n.idx}`} style={{ minHeight: 0 }}>
-                    {t.change}
-                  </a>
-                )}
-              </div>
-              {n.abstained ? (
-                <p className="j-muted">{n.single ? t.notChoose : t.stAbst}</p>
-              ) : n.picks.length === 0 ? (
-                <p className="j-red">{t.need}</p>
-              ) : (
-                <div className="j-rv-picks">
-                  {n.picks.map((c) => (
-                    <a key={c.id} className="j-rv-pick" href={`/jury/p/${c.id}`}>
-                      <span className="th">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        {c.cover && <img src={img(c.cover, 480)} alt="" loading="lazy" />}
-                      </span>
-                      <span>
-                        {c.title}
-                        <small>
-                          № {c.num}
-                          {byLine(c) ? ' · ' + byLine(c) : ''}
-                        </small>
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              )}
+        {!d.nom.single && (
+          <div className="j-bar-row">
+            <p aria-live="polite">{counter}</p>
+            <div className="j-filters" role="group">
+              {(
+                [
+                  ['all', t.fAll],
+                  ['picked', t.fPicked],
+                  ['unseen', t.fUnseen],
+                ] as const
+              ).map(([v, l]) => (
+                <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)}>
+                  {l}
+                </button>
+              ))}
             </div>
-          ))}
+          </div>
+        )}
+        <div className="j-acc">
+          {list.map((c) => {
+            const on = picks.includes(c.id)
+            const conf = conflicts.includes(c.id)
+            const isOpen = open === c.id
+            const det = details[c.id]
+            return (
+              <article key={c.id} className={`j-item ${on ? 'sel' : ''} ${isOpen ? 'open' : ''}`}>
+                <div className="j-item-head">
+                  <button type="button" className="j-item-toggle" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : c.id)}>
+                    <span className="j-item-th">
+                      {c.cover ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={img(c.cover, 480)} alt="" loading="lazy" decoding="async" />
+                      ) : null}
+                      {viewed.includes(c.id) && <span className="j-seen" aria-hidden="true" />}
+                    </span>
+                    <span className="j-item-text">
+                      <span className="j-num">№ {c.num}</span>
+                      <b>{c.title || '—'}</b>
+                      {byLine(c) && <span className="by">{byLine(c)}</span>}
+                      {metaLine(c) && <span className="meta">{metaLine(c)}</span>}
+                    </span>
+                    <span className="j-chev" aria-hidden="true">
+                      {isOpen ? '−' : '+'}
+                    </span>
+                  </button>
+                  {!d.nom.single && (
+                    <button
+                      type="button"
+                      className={`j-star ${on ? 'on' : ''}`}
+                      aria-pressed={on}
+                      aria-label={on ? t.selected : t.select}
+                      aria-disabled={ro || conf || (full && !on && d.nom.quota > 1) || undefined}
+                      onClick={() => togglePick(c.id)}
+                    >
+                      <Star on={on} />
+                    </button>
+                  )}
+                </div>
+                {isOpen && (
+                  <div className="j-item-body">
+                    {det === 'loading' || !det ? (
+                      <p className="j-muted">…</p>
+                    ) : det === 'error' ? (
+                      <p className="j-err">{t.saveError}</p>
+                    ) : (
+                      <ProjectDetails lang={lang} p={det.project} nomTitle={d.nom.title} />
+                    )}
+                    <div className="j-pick">
+                      {d.nom.single ? (
+                        <div className="j-two">
+                          <button type="button" className={`j-btn pick lg ${on ? 'on' : ''}`} aria-pressed={on} aria-disabled={ro || conf || undefined} onClick={() => !ro && !conf && (on ? mark(c.id, 'none') : mark(c.id, 'pick'))}>
+                            ✓ {t.admitted}
+                          </button>
+                          <button type="button" className={`j-btn lg ${abst ? 'dark' : ''}`} aria-pressed={abst} aria-disabled={ro || undefined} onClick={() => abstain(!abst)}>
+                            ✕ {t.notAdmitted}
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className={`j-btn pick lg block ${on ? 'on' : ''}`}
+                          aria-pressed={on}
+                          aria-disabled={ro || conf || (full && !on && d.nom.quota > 1) || undefined}
+                          onClick={() => togglePick(c.id)}
+                        >
+                          <Star on={on} /> {on ? t.selected : t.select}
+                        </button>
+                      )}
+                      {on && d.allowComments && det && typeof det === 'object' && (
+                        <div className="j-comment">
+                          <label htmlFor={`cm-${c.id}`}>{t.comment}</label>
+                          <textarea id={`cm-${c.id}`} maxLength={500} value={det.comment} readOnly={ro} onChange={(e) => onComment(c.id, e.target.value)} />
+                          <span className="n">{det.comment.length}/500</span>
+                        </div>
+                      )}
+                      <label className="j-conflict">
+                        <input type="checkbox" checked={conf} disabled={ro} onChange={() => mark(c.id, conf ? 'none' : 'conflict')} />
+                        {t.conflict}
+                      </label>
+                    </div>
+                  </div>
+                )}
+              </article>
+            )
+          })}
         </div>
-        <div className="j-cta" style={{ display: 'grid', gap: 12, justifyItems: 'start' }}>
-          {sentAt && d.deadline && <p className="j-notice">{t.thanks(fmtWhen(sentAt, lang, tz), fmtDeadline(d.deadline, lang, tz))}</p>}
-          {!ro && (
-            <button type="button" className={`j-btn dark lg ${busy ? 'busy' : ''}`} aria-disabled={!ready || undefined} onClick={submit}>
-              {t.submit}
+        {!ro && !abst && !d.nom.single && (
+          <div className="j-abstain">
+            <button type="button" className="j-link j-muted" onClick={() => abstain(true)}>
+              {t.abstain}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </main>
+      <div className="j-dock">
+        <div className="j-wrap">
+          <span className="info">{counter}</span>
+          <a className="j-btn dark" href="/jury">
+            {t.done}
+          </a>
+        </div>
+      </div>
       {toast.el}
     </>
   )
@@ -1079,3 +950,4 @@ export function Show({ noms }: { noms: ShowNom[] }) {
     </main>
   )
 }
+

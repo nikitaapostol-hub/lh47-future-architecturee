@@ -259,7 +259,7 @@ export interface AwardApplication {
   createdAt: string;
 }
 /**
- * Одновременно открыт только один раунд. Номинации заполняются сами при создании раунда.
+ * Этап голосования. Открыт может быть только один. Категории и квоты заполняются сами при создании; финал создаётся кнопкой на странице итогов.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "jury-rounds".
@@ -268,8 +268,8 @@ export interface JuryRound {
   id: number;
   title: string;
   status: 'draft' | 'open' | 'closed' | 'final';
-  opensAt: string;
-  closesAt: string;
+  opensAt?: string | null;
+  closesAt?: string | null;
   showAuthors?: boolean | null;
   allowComments?: boolean | null;
   intro?: {
@@ -282,13 +282,8 @@ export interface JuryRound {
     ro?: string | null;
     en?: string | null;
   };
-  invite?: {
-    ru?: string | null;
-    ro?: string | null;
-    en?: string | null;
-  };
   /**
-   * K — сколько проектов выбирает член жюри. «student» — студенческий конкурс.
+   * K — сколько проектов выбирает член жюри (при одной заявке — «Допущен / Не допущен»). «student» — студенческий конкурс.
    */
   nominations?:
     | {
@@ -305,7 +300,7 @@ export interface JuryRound {
       }[]
     | null;
   /**
-   * Для второго раунда. Квота по умолчанию — 1.
+   * Для финала: берутся только финалисты указанного этапа, по одному выбору в категории.
    */
   sourceRound?: (number | null) | JuryRound;
   numbers?:
@@ -326,26 +321,20 @@ export interface JuryRound {
  */
 export interface JuryMember {
   id: number;
-  name: string;
-  email: string;
-  country?: string | null;
+  codeShown?: string | null;
+  name?: string | null;
+  email?: string | null;
   lang?: ('ru' | 'ro' | 'en') | null;
-  title?: string | null;
   note?: string | null;
-  active?: boolean | null;
   /**
-   * Если пусто — дедлайн раунда.
+   * Снимите, чтобы код перестал работать.
    */
-  deadlineOverride?: string | null;
+  active?: boolean | null;
   juryStatus?: string | null;
-  invitedAt?: string | null;
-  firstOpenedAt?: string | null;
+  registeredAt?: string | null;
   lastSeenAt?: string | null;
-  failedAttempts?: number | null;
-  lockedUntil?: string | null;
-  tokenHash?: string | null;
   codeHash?: string | null;
-  accessSealed?: string | null;
+  codeSealed?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -654,13 +643,6 @@ export interface JuryRoundsSelect<T extends boolean = true> {
         ro?: T;
         en?: T;
       };
-  invite?:
-    | T
-    | {
-        ru?: T;
-        ro?: T;
-        en?: T;
-      };
   nominations?:
     | T
     | {
@@ -687,23 +669,17 @@ export interface JuryRoundsSelect<T extends boolean = true> {
  * via the `definition` "jury-members_select".
  */
 export interface JuryMembersSelect<T extends boolean = true> {
+  codeShown?: T;
   name?: T;
   email?: T;
-  country?: T;
   lang?: T;
-  title?: T;
   note?: T;
   active?: T;
-  deadlineOverride?: T;
   juryStatus?: T;
-  invitedAt?: T;
-  firstOpenedAt?: T;
+  registeredAt?: T;
   lastSeenAt?: T;
-  failedAttempts?: T;
-  lockedUntil?: T;
-  tokenHash?: T;
   codeHash?: T;
-  accessSealed?: T;
+  codeSealed?: T;
   updatedAt?: T;
   createdAt?: T;
 }

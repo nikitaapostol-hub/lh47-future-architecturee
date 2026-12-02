@@ -31,53 +31,99 @@ async function call(url: string, method = 'POST') {
 export function MemberActions() {
   const { id } = useDocumentInfo()
   const [msg, setMsg] = useState('')
-  const [access, setAccess] = useState<{ link: string; code: string } | null>(null)
   const [busy, setBusy] = useState(false)
-  if (!id) return <p style={{ margin: '0 0 24px', opacity: 0.7 }}>Ссылка и код появятся после сохранения.</p>
-
-  const run = async (fn: () => Promise<void>) => {
-    setBusy(true)
-    setMsg('')
-    try {
-      await fn()
-    } catch (e) {
-      setMsg('Ошибка: ' + (e as Error).message)
-    }
-    setBusy(false)
-  }
+  if (!id) return null
   return (
-    <div>
-      <div style={box}>
-        <button type="button" style={btn} disabled={busy} onClick={() => run(async () => { const j = await call(`/api/jury-admin/invite/${id}`); setMsg('Приглашение отправлено: ' + j.to) })}>
-          Отправить приглашение
-        </button>
-        <button type="button" style={btn} disabled={busy} onClick={() => run(async () => setAccess(await call(`/api/jury-admin/access/${id}`, 'GET')))}>
-          Показать ссылку и код
-        </button>
+    <div style={box}>
+      <button
+        type="button"
+        style={btn}
+        disabled={busy}
+        onClick={async () => {
+          if (!window.confirm('Выпустить новый код? Старый перестанет работать, имя и ответы сохранятся.')) return
+          setBusy(true)
+          try {
+            const j = await call(`/api/jury-admin/rotate/${id}`)
+            setMsg('Новый код: ' + j.code + ' — обновите страницу, чтобы увидеть его в поле «Код».')
+          } catch (e) {
+            setMsg('Ошибка: ' + (e as Error).message)
+          }
+          setBusy(false)
+        }}
+      >
+        Выпустить новый код
+      </button>
+      {msg && <span style={{ fontSize: 14 }}>{msg}</span>}
+    </div>
+  )
+}
+
+/** Над списком членов жюри: создать N кодов. */
+export function CreateCodes() {
+  const [n, setN] = useState(10)
+  const [codes, setCodes] = useState<string[]>([])
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  return (
+    <div style={{ margin: '8px 0 24px', padding: 16, border: '1px solid var(--theme-elevation-150)', borderRadius: 4 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+        <span>Создать коды:</span>
+        <input type="number" min={1} max={50} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ width: 80, padding: '8px 10px', border: '1px solid var(--theme-elevation-250)', borderRadius: 4, background: 'var(--theme-elevation-0)', color: 'var(--theme-text)' }} />
         <button
           type="button"
           style={btn}
           disabled={busy}
-          onClick={() => {
-            if (!window.confirm('Выпустить новую ссылку и код? Старые перестанут работать.')) return
-            run(async () => {
-              setAccess(await call(`/api/jury-admin/rotate/${id}`))
-              setMsg('Выпущены новая ссылка и код. Старые больше не работают.')
-            })
+          onClick={async () => {
+            setBusy(true)
+            setErr('')
+            try {
+              const r = await fetch('/api/jury-admin/codes', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ count: n }) })
+              const j = await r.json()
+              if (!r.ok) throw new Error(j?.error || String(r.status))
+              setCodes(j.codes)
+            } catch (e) {
+              setErr('Ошибка: ' + (e as Error).message)
+            }
+            setBusy(false)
           }}
         >
-          Выпустить новую ссылку и код
+          Создать
         </button>
+        <span style={{ fontSize: 13, opacity: 0.7 }}>Член жюри вводит код на future-arch.md/jury и один раз регистрируется.</span>
       </div>
-      {access && (
-        <div style={code}>
-          {access.link}
-          <br />
-          Код: {access.code.replace(/(\d{3})(\d{3})/, '$1 $2')}
+      {err && <p style={{ margin: '10px 0 0' }}>{err}</p>}
+      {codes.length > 0 && (
+        <div style={{ ...code, margin: '12px 0 0' }}>
+          {codes.map((c) => (
+            <div key={c}>{c}</div>
+          ))}
+          <div style={{ marginTop: 8, fontFamily: 'inherit', opacity: 0.7 }}>Обновите страницу, чтобы увидеть их в списке.</div>
         </div>
       )}
-      {msg && <p style={{ margin: '-12px 0 24px' }}>{msg}</p>}
     </div>
+  )
+}
+
+/** На странице итогов: закрыть этап и открыть финал с отмеченными финалистами. */
+export function LaunchFinal({ round }: { round: number }) {
+  const [msg, setMsg] = useState('')
+  return (
+    <>
+      <button
+        type="button"
+        style={{ ...btn, background: 'var(--theme-text)', color: 'var(--theme-bg)', borderColor: 'var(--theme-text)' }}
+        onClick={async () => {
+          if (!window.confirm('Запустить финал? Этот этап закроется, жюри увидит только отмеченных финалистов.')) return
+          const r = await fetch('/api/jury-admin/final', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ round }) })
+          const j = await r.json().catch(() => ({}))
+          if (r.ok) window.location.href = `/admin/jury-results?round=${j.id}`
+          else setMsg(j.error || 'Ошибка')
+        }}
+      >
+        Запустить финал
+      </button>
+      {msg && <span style={{ fontSize: 13 }}>{msg}</span>}
+    </>
   )
 }
 

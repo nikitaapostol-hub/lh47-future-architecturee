@@ -2,7 +2,7 @@
    Жюри работает через /api/jury/* — там свои проверки. */
 import type { CollectionConfig, Field } from 'payload'
 import { APIError } from 'payload'
-import { issueAccess } from '@/jury/crypto'
+import { issueCode, showCode, unseal } from '@/jury/crypto'
 import { defaultQuota, eligible, nomKeyOfApp, STUDENT_KEY } from '@/jury/rules'
 import { nominationList } from '@/lib/nominations'
 
@@ -48,6 +48,13 @@ async function fillNominations(req: any, data: any) {
 /** Номер проекта «№ 07» — внутри номинации, назначается при открытии раунда и дальше не меняется. */
 async function assignNumbers(req: any, data: any) {
   const numbers: Record<string, string> = { ...(data.numbers || {}) }
+  // в финале у проектов те же номера, что в первом этапе
+  if (data.sourceRound) {
+    const src: any = await req.payload
+      .findByID({ collection: 'jury-rounds', id: typeof data.sourceRound === 'object' ? data.sourceRound.id : data.sourceRound, depth: 0, overrideAccess: true, req })
+      .catch(() => null)
+    for (const [k, v] of Object.entries(src?.numbers || {})) if (!numbers[k]) numbers[k] = String(v)
+  }
   const { docs } = await req.payload.find({
     collection: 'award-applications',
     depth: 0,
@@ -69,13 +76,13 @@ async function assignNumbers(req: any, data: any) {
 
 export const JuryRounds: CollectionConfig = {
   slug: 'jury-rounds',
-  labels: { singular: 'Раунд голосования', plural: 'Раунды голосования' },
+  labels: { singular: 'Этап голосования', plural: 'Этапы голосования' },
   admin: {
     group: GROUP,
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'opensAt', 'closesAt'],
     hideAPIURL: true,
-    description: 'Одновременно открыт только один раунд. Номинации заполняются сами при создании раунда.',
+    description: 'Этап голосования. Открыт может быть только один. Категории и квоты заполняются сами при создании; финал создаётся кнопкой на странице итогов.',
   },
   access: teamAccess,
   hooks: {
@@ -120,8 +127,8 @@ export const JuryRounds: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'opensAt', type: 'date', label: 'Открытие (время Кишинёва)', required: true, admin: { date: { pickerAppearance: 'dayAndTime' } } },
-        { name: 'closesAt', type: 'date', label: 'Закрытие (время Кишинёва)', required: true, admin: { date: { pickerAppearance: 'dayAndTime' } } },
+        { name: 'opensAt', type: 'date', label: 'Открытие (необязательно, время Кишинёва)', admin: { date: { pickerAppearance: 'dayAndTime' } } },
+        { name: 'closesAt', type: 'date', label: 'Закрытие (необязательно, время Кишинёва)', admin: { date: { pickerAppearance: 'dayAndTime' } } },
       ],
     },
     {
@@ -133,13 +140,12 @@ export const JuryRounds: CollectionConfig = {
     },
     l3('intro', 'Приветствие (одна строка под «Здравствуйте, …!»)', true),
     { ...l3('howTo', '«Как голосовать» — по пункту в строке', true) },
-    { ...l3('invite', 'Текст письма-приглашения (ссылка и код добавляются сами)', true) },
     {
       name: 'nominations',
       type: 'array',
       label: 'Номинации раунда',
       labels: { singular: 'Номинация', plural: 'Номинации' },
-      admin: { description: 'K — сколько проектов выбирает член жюри. «student» — студенческий конкурс.' },
+      admin: { description: 'K — сколько проектов выбирает член жюри (при одной заявке — «Допущен / Не допущен»). «student» — студенческий конкурс.' },
       fields: [
         {
           type: 'row',
@@ -157,29 +163,33 @@ export const JuryRounds: CollectionConfig = {
       name: 'sourceRound',
       type: 'relationship',
       relationTo: 'jury-rounds',
-      label: 'Брать только финалистов раунда',
-      admin: { position: 'sidebar', description: 'Для второго раунда. Квота по умолчанию — 1.' },
+      label: 'Финал этапа',
+      admin: { position: 'sidebar', description: 'Для финала: берутся только финалисты указанного этапа, по одному выбору в категории.' },
     },
     { name: 'numbers', type: 'json', label: 'Номера проектов', admin: { readOnly: true, hidden: true } },
   ],
 }
 
-/* ——— Члены жюри ——— */
+/* ——— Члены жюри ———
+   Команда создаёт коды («Создать коды» над списком), член жюри вводит код на /jury
+   и один раз регистрируется: имя и фамилия, email по желанию. */
 
 export const JuryMembers: CollectionConfig = {
   slug: 'jury-members',
-  labels: { singular: 'Член жюри', plural: 'Члены жюри' },
+  labels: { singular: 'Член жюри', plural: 'Члены жюри и коды' },
   admin: {
     group: GROUP,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'country', 'juryStatus', 'lastSeenAt'],
+    defaultColumns: ['codeShown', 'name', 'email', 'juryStatus', 'lastSeenAt'],
     hideAPIURL: true,
+    components: { beforeList: ['/components/admin/JuryAdmin#CreateCodes'] },
   },
   access: teamAccess,
+  defaultSort: 'createdAt',
   hooks: {
     beforeChange: [
       ({ data, operation, originalDoc }) => {
-        if (operation === 'create' && !originalDoc?.tokenHash && !data.tokenHash) Object.assign(data, issueAccess().fields)
+        if (operation === 'create' && !originalDoc?.codeHash && !data.codeHash) Object.assign(data, issueCode().fields)
         return data
       },
     ],
@@ -187,38 +197,33 @@ export const JuryMembers: CollectionConfig = {
   fields: [
     { type: 'ui', name: 'actions', admin: { components: { Field: '/components/admin/JuryAdmin#MemberActions' } } },
     {
-      type: 'row',
-      fields: [
-        { name: 'name', type: 'text', label: 'Имя', required: true },
-        { name: 'email', type: 'email', label: 'Email', required: true, unique: true },
-      ],
+      name: 'codeShown',
+      type: 'text',
+      label: 'Код',
+      virtual: true,
+      admin: { readOnly: true },
+      hooks: { afterRead: [({ data }) => showCode(unseal<{ code: string }>(data?.codeSealed)?.code || '')] },
     },
     {
       type: 'row',
       fields: [
-        { name: 'country', type: 'text', label: 'Страна' },
-        {
-          name: 'lang',
-          type: 'select',
-          label: 'Язык интерфейса',
-          defaultValue: 'ru',
-          options: [
-            { label: 'RU', value: 'ru' },
-            { label: 'RO', value: 'ro' },
-            { label: 'EN', value: 'en' },
-          ],
-        },
+        { name: 'name', type: 'text', label: 'Имя и фамилия' },
+        { name: 'email', type: 'email', label: 'Email' },
       ],
     },
-    { name: 'title', type: 'text', label: 'Должность и бюро' },
+    {
+      name: 'lang',
+      type: 'select',
+      label: 'Язык интерфейса',
+      defaultValue: 'ru',
+      options: [
+        { label: 'RU', value: 'ru' },
+        { label: 'RO', value: 'ro' },
+        { label: 'EN', value: 'en' },
+      ],
+    },
     { name: 'note', type: 'textarea', label: 'Заметка' },
-    { name: 'active', type: 'checkbox', label: 'Активен', defaultValue: true, admin: { position: 'sidebar' } },
-    {
-      name: 'deadlineOverride',
-      type: 'date',
-      label: 'Личный дедлайн',
-      admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' }, description: 'Если пусто — дедлайн раунда.' },
-    },
+    { name: 'active', type: 'checkbox', label: 'Активен', defaultValue: true, admin: { position: 'sidebar', description: 'Снимите, чтобы код перестал работать.' } },
     {
       name: 'juryStatus',
       type: 'text',
@@ -230,15 +235,16 @@ export const JuryMembers: CollectionConfig = {
           async ({ data, req }) => {
             if (!data?.id) return ''
             if (data.active === false) return 'Отключён'
+            if (!data.registeredAt) return 'Код не использован'
             try {
-              const { docs: rounds } = await req.payload.find({ collection: 'jury-rounds', where: { status: { not_equals: 'draft' } }, sort: '-opensAt', limit: 1, depth: 0, overrideAccess: true, req })
+              const { docs: rounds } = await req.payload.find({ collection: 'jury-rounds', where: { status: { not_equals: 'draft' } }, sort: '-createdAt', limit: 1, depth: 0, overrideAccess: true, req })
               const round: any = rounds[0]
               if (round) {
                 const { docs: b } = await req.payload.find({ collection: 'jury-ballots', where: { and: [{ round: { equals: round.id } }, { member: { equals: data.id } }] }, limit: 1, depth: 0, overrideAccess: true, req })
                 const ballot: any = b[0]
                 if (ballot?.status === 'submitted') {
                   const d = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Chisinau', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(ballot.submittedAt))
-                  return `Отправил (${d})`
+                  return `Сохранил ответы (${d})`
                 }
                 const noms = (round.nominations || []).filter((n: any) => n.enabled !== false)
                 const { docs: marks } = await req.payload.find({ collection: 'jury-marks', where: { and: [{ round: { equals: round.id } }, { member: { equals: data.id } }, { kind: { equals: 'pick' } }] }, limit: 1000, depth: 0, overrideAccess: true, req, select: { nominationKey: true } })
@@ -247,21 +253,15 @@ export const JuryMembers: CollectionConfig = {
                 if (done) return `Голосует (${done}/${noms.length})`
               }
             } catch {}
-            if (data.firstOpenedAt) return 'Открыл ссылку'
-            if (data.invitedAt) return 'Приглашён'
-            return ''
+            return 'Зарегистрирован'
           },
         ],
       },
     },
-    { name: 'invitedAt', type: 'date', label: 'Приглашение отправлено', admin: { readOnly: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } } },
-    { name: 'firstOpenedAt', type: 'date', label: 'Первый вход', admin: { readOnly: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } } },
+    { name: 'registeredAt', type: 'date', label: 'Зарегистрирован', admin: { readOnly: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } } },
     { name: 'lastSeenAt', type: 'date', label: 'Последний вход', admin: { readOnly: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } } },
-    { name: 'failedAttempts', type: 'number', label: 'Неверных кодов подряд', defaultValue: 0, admin: { readOnly: true, position: 'sidebar' } },
-    { name: 'lockedUntil', type: 'date', label: 'Вход заблокирован до', admin: { readOnly: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } } },
-    { name: 'tokenHash', type: 'text', unique: true, index: true, admin: { hidden: true }, access: { read: () => false } },
-    { name: 'codeHash', type: 'text', admin: { hidden: true }, access: { read: () => false } },
-    { name: 'accessSealed', type: 'text', admin: { hidden: true }, access: { read: () => false } },
+    { name: 'codeHash', type: 'text', unique: true, index: true, admin: { hidden: true } },
+    { name: 'codeSealed', type: 'text', admin: { hidden: true } },
   ],
 }
 

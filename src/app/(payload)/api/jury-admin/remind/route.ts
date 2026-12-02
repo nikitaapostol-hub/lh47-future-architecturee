@@ -1,28 +1,29 @@
-/* POST /api/jury-admin/remind — письмо со ссылкой и кодом всем активным, кто ещё не отправил голос. */
+/* POST /api/jury-admin/remind — письмо зарегистрированным членам жюри с email,
+   которые ещё не сохранили ответы в открытом этапе: адрес страницы и их код. */
 import { payloadP, activeRound } from '@/jury/server'
 import { requireTeam } from '@/jury/results'
 import { unseal } from '@/jury/crypto'
-import { sendInvite } from '@/jury/mail'
+import { sendReminder } from '@/jury/mail'
 
 export async function POST(request: Request) {
   const payload = await payloadP()
   if (!(await requireTeam(payload, request.headers))) return new Response('Not found', { status: 404 })
   const round = await activeRound(payload)
-  if (!round) return Response.json({ error: 'no_round' }, { status: 400 })
-  const pool = (payload.db as any).pool
+  if (!round || round.status !== 'open') return Response.json({ error: 'Нет открытого этапа' }, { status: 400 })
   const rows = (
-    await pool.query(
-      `SELECT m.id, m.email, m.lang, m.access_sealed FROM jury_members m
-       WHERE m.active IS NOT FALSE AND NOT EXISTS (SELECT 1 FROM jury_ballots b WHERE b.member_id = m.id AND b.round_id = $1 AND b.status = 'submitted')`,
+    await (payload.db as any).pool.query(
+      `SELECT m.id, m.email, m.lang, m.code_sealed FROM jury_members m
+       WHERE m.active IS NOT FALSE AND m.registered_at IS NOT NULL AND m.email IS NOT NULL AND m.email <> ''
+       AND NOT EXISTS (SELECT 1 FROM jury_ballots b WHERE b.member_id = m.id AND b.round_id = $1 AND b.status = 'submitted')`,
       [round.id],
     )
   ).rows
-  const sent: string[] = []
+  let sent = 0
   for (const m of rows) {
-    const a = unseal<{ token: string; code: string }>(m.access_sealed)
-    if (!a) continue
-    await sendInvite(payload, m, round, a.token, a.code)
-    sent.push(m.email)
+    const c = unseal<{ code: string }>(m.code_sealed)?.code
+    if (!c) continue
+    await sendReminder(payload, m, c)
+    sent++
   }
-  return Response.json({ ok: true, sent: sent.length })
+  return Response.json({ ok: true, sent })
 }

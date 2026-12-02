@@ -9,7 +9,8 @@ export async function GET() {
     name: member.name,
     lang: await langFor(member),
     round: round ? { id: round.id, title: round.title, opensAt: round.opensAt, state } : null,
-    deadline: round ? deadlineOf(round, member).toISOString() : null,
+    deadline: round ? deadlineOf(round)?.toISOString() || null : null,
+    registered: member.registered,
     ballot: b,
   })
 }

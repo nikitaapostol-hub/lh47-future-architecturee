@@ -16,20 +16,20 @@ export const payloadP = () => getPayload({ config })
 export const LANG_COOKIE = 'fa_jury_lang'
 const LANGS: JLang[] = ['ru', 'ro', 'en']
 
-export type Member = { id: number; name: string; email: string; lang: JLang; active: boolean; deadlineOverride?: string | null; tokenHash?: string }
+export type Member = { id: number; name: string; email: string; lang: JLang; active: boolean; registered: boolean; codeHash: string }
 export type Round = any
 export type State = 'none' | 'before' | 'open' | 'closed'
 
-/** Член жюри по cookie сессии; null — нет сессии, сессия устарела или доступ отключён. */
+/** Член жюри по cookie сессии; null — нет сессии, сессия устарела, код заменён или доступ отключён. */
 export async function currentMember(payload?: Payload): Promise<Member | null> {
   const jar = await cookies()
   const s = readSession(jar.get(SESSION_COOKIE)?.value)
   if (!s) return null
   const p = payload || (await payloadP())
-  const r = await (p.db as any).pool.query('SELECT id, name, email, lang, active, deadline_override, token_hash FROM jury_members WHERE id = $1', [Number(s.memberId)])
+  const r = await (p.db as any).pool.query('SELECT id, name, email, lang, active, code_hash, registered_at FROM jury_members WHERE id = $1', [Number(s.memberId)])
   const m = r.rows[0]
-  if (!m || m.active === false || !m.token_hash || String(m.token_hash).slice(0, 12) !== s.tv) return null
-  return { id: m.id, name: m.name, email: m.email, lang: (m.lang || 'ru') as JLang, active: m.active !== false, deadlineOverride: m.deadline_override, tokenHash: m.token_hash }
+  if (!m || m.active === false || !m.code_hash || String(m.code_hash).slice(0, 12) !== s.tv) return null
+  return { id: m.id, name: m.name || '', email: m.email || '', lang: (m.lang || 'ru') as JLang, active: m.active !== false, registered: Boolean(m.registered_at && m.name), codeHash: m.code_hash }
 }
 
 export async function langFor(member?: Member | null): Promise<JLang> {
@@ -38,22 +38,25 @@ export async function langFor(member?: Member | null): Promise<JLang> {
   return member?.lang && LANGS.includes(member.lang) ? member.lang : 'ru'
 }
 
-/** Раунд для жюри: открытый, иначе последний по дате открытия. */
+/** Этап для жюри: открытый, иначе последний созданный (кроме черновиков). */
 export async function activeRound(payload: Payload): Promise<Round | null> {
   const open = await payload.find({ collection: 'jury-rounds', where: { status: { equals: 'open' } }, limit: 1, depth: 0, overrideAccess: true })
   if (open.docs[0]) return open.docs[0]
-  const any = await payload.find({ collection: 'jury-rounds', sort: '-opensAt', limit: 1, depth: 0, overrideAccess: true })
+  const any = await payload.find({ collection: 'jury-rounds', where: { status: { not_equals: 'draft' } }, sort: '-createdAt', limit: 1, depth: 0, overrideAccess: true })
   return any.docs[0] || null
 }
 
-export const deadlineOf = (round: Round, member?: Member | null) => new Date(member?.deadlineOverride || round?.closesAt)
+export const isFinal = (round: Round | null) => Boolean(round?.sourceRound)
+export const deadlineOf = (round: Round) => (round?.closesAt ? new Date(round.closesAt) : null)
 
-export function stateOf(round: Round | null, member?: Member | null, now = new Date()): State {
+/** Этап открыт, пока у него статус «Открыт» (и, если команда задала даты, — внутри них). */
+export function stateOf(round: Round | null, _member?: Member | null, now = new Date()): State {
   if (!round) return 'none'
   if (round.status === 'closed' || round.status === 'final') return 'closed'
   if (round.status === 'draft') return 'before'
-  if (now < new Date(round.opensAt)) return 'before'
-  if (now > deadlineOf(round, member)) return 'closed'
+  if (round.opensAt && now < new Date(round.opensAt)) return 'before'
+  const dl = deadlineOf(round)
+  if (dl && now > dl) return 'closed'
   return 'open'
 }
 

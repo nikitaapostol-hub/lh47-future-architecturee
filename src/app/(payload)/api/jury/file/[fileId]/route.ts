@@ -23,7 +23,7 @@ async function findFile(fileId: string, reqHeaders: Headers) {
     return null
   }
   const member = await currentMember(payload)
-  if (!member) return null
+  if (!member || !member.registered) return null
   const round = await activeRound(payload)
   const st = stateOf(round, member)
   if (st !== 'open' && st !== 'closed') return null

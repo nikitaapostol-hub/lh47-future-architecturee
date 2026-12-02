@@ -2,7 +2,7 @@
    страницы /jury и API /api/jury/*. */
 import type { Payload } from 'payload'
 import {
-  activeRound, ballotOf, deadlineOf, enabledNoms, nominationTitles, orderFor, roundApps, stateOf, titleOf, toCard, toProject,
+  activeRound, ballotOf, deadlineOf, enabledNoms, isFinal, nominationTitles, orderFor, roundApps, stateOf, titleOf, toCard, toProject,
   type Card, type Member, type Project, type State,
 } from './server'
 import type { JLang } from './texts'
@@ -11,6 +11,7 @@ export type NomStatus = 'new' | 'partial' | 'done' | 'abst'
 
 export type Base = {
   state: State
+  final: boolean
   deadline: string | null
   opensAt: string | null
   roundId: number | null
@@ -21,9 +22,11 @@ export type Base = {
 async function base(payload: Payload, member: Member) {
   const round = await activeRound(payload)
   const state = stateOf(round, member)
+  const dl = round ? deadlineOf(round) : null
   const b: Base = {
     state,
-    deadline: round ? deadlineOf(round, member).toISOString() : null,
+    final: isFinal(round),
+    deadline: dl ? dl.toISOString() : null,
     opensAt: round?.opensAt || null,
     roundId: round?.id ?? null,
     submittedAt: null,
@@ -39,7 +42,7 @@ type NomInfo = {
 
 async function loadAll(payload: Payload, member: Member, lang: JLang) {
   const { round, b } = await base(payload, member)
-  if (!round || b.state === 'none' || b.state === 'before') return { round, b, noms: [] as NomInfo[], apps: new Map<string, any[]>(), ballot: null as any, marks: [] as any[] }
+  if (!round || b.state === 'none') return { round, b, noms: [] as NomInfo[], apps: new Map<string, any[]>(), ballot: null as any, marks: [] as any[] }
   const [apps, titles, bm] = await Promise.all([roundApps(payload, round), nominationTitles(payload), ballotOf(payload, round.id, member.id)])
   b.submittedAt = bm.ballot.status === 'submitted' ? bm.ballot.submittedAt : null
   const noms: NomInfo[] = enabledNoms(round).map((n: any, i: number) => {

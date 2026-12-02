@@ -4,7 +4,7 @@ import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { activeRound, nominationTitles, payloadP, titleOf, toProject } from '@/jury/server'
 import { nomKeyOfApp } from '@/jury/rules'
-import { Header, ProjectScreen } from '@/jury/ui/client'
+import { Header, ProjectDetails } from '@/jury/ui/client'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,21 +22,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <>
       <Header lang={lang} home="#" langs={false} />
-      <ProjectScreen
-        lang={lang}
-        preview
-        d={{
-          state: 'closed',
-          allowComments: false,
-          nom: { idx: 0, title: titleOf(titles, nomKeyOfApp(d), lang), quota: 1, single: false, picks: [], abstained: false },
-          project,
-          picked: false,
-          conflict: false,
-          comment: '',
-          prevId: null,
-          nextId: null,
-        }}
-      />
+      <main className="j-wrap j-page">
+        <div className="j-nhead" style={{ marginBottom: 16 }}>
+          <span className="j-num">№ {project.num}</span>
+          <h1>{project.title || '—'}</h1>
+        </div>
+        <ProjectDetails lang={lang} p={project} nomTitle={titleOf(titles, nomKeyOfApp(d), lang)} />
+      </main>
     </>
   )
 }

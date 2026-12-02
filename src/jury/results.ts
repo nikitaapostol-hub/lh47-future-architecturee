@@ -25,7 +25,7 @@ export async function roundResults(payload: Payload, roundId: number) {
   const [apps, titles, members, ballots, marks] = await Promise.all([
     roundApps(payload, round),
     nominationTitles(payload),
-    pool.query('SELECT id, name, active FROM jury_members ORDER BY name').then((r: any) => r.rows),
+    pool.query('SELECT id, name, active FROM jury_members WHERE registered_at IS NOT NULL ORDER BY name').then((r: any) => r.rows),
     pool.query('SELECT member_id, status, submitted_at FROM jury_ballots WHERE round_id = $1', [roundId]).then((r: any) => r.rows),
     pool.query('SELECT member_id, application_id, kind, comment FROM jury_marks WHERE round_id = $1', [roundId]).then((r: any) => r.rows),
   ])
@@ -73,7 +73,7 @@ export async function roundResults(payload: Payload, roundId: number) {
     submittedCount: active.filter((m: any) => submitted.has(m.id)).length,
     activeCount: active.length,
     notSubmitted: active.filter((m: any) => !submitted.has(m.id)).map((m: any) => m.name as string),
-    preliminary: !(round.status === 'closed' || round.status === 'final') && new Date(round.closesAt) > new Date(),
+    preliminary: round.status === 'open',
   }
 }
 

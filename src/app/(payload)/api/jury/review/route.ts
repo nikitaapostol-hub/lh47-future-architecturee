@@ -6,5 +6,6 @@ export async function GET() {
   const payload = await payloadP()
   const member = await currentMember(payload)
   if (!member) return fail(401, 'unauthorized')
+  if (!member.registered) return fail(403, 'register')
   return ok(await reviewView(payload, member, await langFor(member)))
 }

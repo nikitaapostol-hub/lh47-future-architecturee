@@ -8,6 +8,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ key:
   const payload = await payloadP()
   const member = await currentMember(payload)
   if (!member) return fail(401, 'unauthorized')
+  if (!member.registered) return fail(403, 'register')
   const round = await activeRound(payload)
   if (!round) return fail(404, 'not_found')
   if (stateOf(round, member) !== 'open') return fail(403, 'closed')

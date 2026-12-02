@@ -218,3 +218,38 @@ h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
 .j-show-foot { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid #2a2a2a; }
 .j-show-foot button { background: none; border: 1px solid #333; color: #f3f3f1; min-height: 44px; min-width: 44px; border-radius: 4px; cursor: pointer; }
 .j-show-foot .sp { flex: 1; text-align: center; color: #9a9a96; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* вход по коду и регистрация */
+.j-field { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+.j-field input { width: 100%; min-height: 52px; padding: 0 14px; border: 1px solid #c9c9c5; border-radius: 4px; font-size: 18px; font-weight: 400; background: #fff; }
+.j-field input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.j-code { font-size: 24px !important; letter-spacing: .12em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.j-code.err { border-color: var(--danger) !important; }
+.j-stage-tag { justify-self: start; display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.j-nom.need { border-color: var(--danger); }
+
+/* категория: проекты списком */
+.j-acc { margin-top: 20px; display: grid; gap: 10px; }
+.j-item { border: 1px solid var(--line); border-radius: 4px; background: #fff; transition: border-color .15s; }
+.j-item.sel { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.j-item-head { display: flex; align-items: stretch; }
+.j-item-toggle { flex: 1; min-width: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr) 24px; gap: 14px; align-items: center; padding: 10px 12px; border: 0; background: none; text-align: left; cursor: pointer; }
+.j-item-th { position: relative; width: 96px; aspect-ratio: 4 / 3; background: var(--paper); overflow: hidden; }
+.j-item-th img { width: 100%; height: 100%; object-fit: cover; }
+.j-item-text { display: grid; gap: 2px; min-width: 0; }
+.j-item-text b { font-size: 16px; line-height: 1.3; }
+.j-item-text .by { font-size: 14px; }
+.j-item-text .meta { font-size: 13px; color: var(--muted); }
+.j-chev { font-size: 22px; color: var(--muted); text-align: center; }
+.j-star { flex: none; width: 64px; border: 0; border-left: 1px solid var(--line); background: none; color: #9a9a96; cursor: pointer; display: grid; place-items: center; transition: color .15s, background .15s; }
+.j-star:hover { color: var(--accent); }
+.j-star.on { color: var(--accent); background: #fff4f0; }
+.j-star[aria-disabled='true'] { opacity: .35; cursor: not-allowed; }
+.j-item-body { padding: 4px 12px 16px; border-top: 1px solid var(--line); }
+.j-item-body .j-proj { margin-top: 12px; }
+.j-btn.pick svg { flex: none; }
+@media (max-width: 520px) {
+  .j-item-toggle { grid-template-columns: 72px minmax(0, 1fr) 18px; gap: 10px; padding: 8px; }
+  .j-item-th { width: 72px; }
+  .j-star { width: 56px; }
+}

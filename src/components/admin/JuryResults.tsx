@@ -5,7 +5,7 @@ import type { AdminViewServerProps } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { redirect } from 'next/navigation'
 import { roundResults } from '@/jury/results'
-import { FinalistButton, RemindButton, SheetsButton } from './JuryAdmin'
+import { FinalistButton, LaunchFinal, RemindButton, SheetsButton } from './JuryAdmin'
 
 const th = { textAlign: 'left' as const, padding: '8px 10px', fontSize: 12, fontWeight: 500, opacity: 0.7, borderBottom: '1px solid var(--theme-elevation-150)', whiteSpace: 'nowrap' as const }
 const td = { padding: '10px', verticalAlign: 'top' as const, borderBottom: '1px solid var(--theme-elevation-100)', fontSize: 14 }
@@ -15,7 +15,7 @@ export async function JuryResultsView({ initPageResult, params, searchParams }: 
   const { req, permissions, visibleEntities, locale } = initPageResult
   if (!req.user) redirect('/admin/login?redirect=/admin/jury-results')
   const payload = req.payload
-  const rounds = (await payload.find({ collection: 'jury-rounds', sort: '-opensAt', limit: 50, depth: 0, overrideAccess: true })).docs as any[]
+  const rounds = (await payload.find({ collection: 'jury-rounds', sort: '-createdAt', limit: 50, depth: 0, overrideAccess: true })).docs as any[]
   const wanted = Number((searchParams as any)?.round)
   const current = rounds.find((r) => r.id === wanted) || rounds.find((r) => r.status === 'open') || rounds[0]
 
@@ -24,7 +24,7 @@ export async function JuryResultsView({ initPageResult, params, searchParams }: 
       <div style={{ padding: '24px var(--gutter-h, 40px) 80px' }}>{children}</div>
     </DefaultTemplate>
   )
-  if (!current) return tpl(<p>Раундов голосования пока нет. Создайте раунд в разделе «Голосование жюри».</p>)
+  if (!current) return tpl(<p>Этапов голосования пока нет. Создайте этап в разделе «Голосование жюри → Этапы голосования».</p>)
 
   const r = await roundResults(payload, current.id)
   return tpl(
@@ -41,9 +41,10 @@ export async function JuryResultsView({ initPageResult, params, searchParams }: 
           </div>
         )}
       </div>
-      {r.preliminary && <p style={{ margin: '10px 0 0', color: '#e8461e', fontWeight: 600 }}>Предварительно — раунд ещё открыт</p>}
+      {r.preliminary && <p style={{ margin: '10px 0 0', color: '#e8461e', fontWeight: 600 }}>Предварительно — этап ещё открыт</p>}
+      {!current.sourceRound && <p style={{ margin: '6px 0 0', opacity: 0.75, fontSize: 14 }}>Отметьте финалистов кнопкой «Финалист» в таблицах и нажмите «Запустить финал».</p>}
       <p style={{ margin: '16px 0 4px', fontSize: 18 }}>
-        Проголосовали {r.submittedCount} из {r.activeCount} членов жюри
+        Сохранили ответы {r.submittedCount} из {r.activeCount} членов жюри
       </p>
       {r.notSubmitted.length > 0 && <p style={{ margin: 0, opacity: 0.75 }}>Ещё не отправили: {r.notSubmitted.join(', ')}</p>}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '16px 0 8px' }}>
@@ -51,6 +52,7 @@ export async function JuryResultsView({ initPageResult, params, searchParams }: 
         <SheetsButton round={current.id} />
         <RemindButton />
         <a style={a} href={`/jury/show?round=${current.id}`} target="_blank" rel="noreferrer">Показ финалистов</a>
+        {!current.sourceRound && current.status !== 'final' && <LaunchFinal round={current.id} />}
       </div>
 
       {r.noms.map((n) => (

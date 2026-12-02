@@ -13,6 +13,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ appl
   const payload = await payloadP()
   const member = await currentMember(payload)
   if (!member) return fail(401, 'unauthorized')
+  if (!member.registered) return fail(403, 'register')
   const t = await markTarget(payload, member, appId)
   if (!t?.round) return fail(404, 'not_found')
   if (stateOf(t.round, member) !== 'open') return fail(403, 'closed')
