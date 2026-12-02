@@ -5,7 +5,7 @@ import { getPayload, type Payload } from 'payload'
 import config from '@payload-config'
 import { cookies, headers } from 'next/headers'
 import { SESSION_COOKIE, readSession } from './crypto'
-import { cleanDesc, coverOf, eligible, juryFiles, linksOf, nomKeyOfApp, seededOrder, STUDENT_KEY } from './rules'
+import { cleanDesc, coverOf, eligible, juryFiles, nomKeyOfApp, seededOrder, STUDENT_KEY } from './rules'
 import { ru } from '@/i18n/ru'
 import { ro } from '@/i18n/ro'
 import { en } from '@/i18n/en'
@@ -142,7 +142,7 @@ export function mediaOf(d: any): Media {
     images: files.filter((f) => f.kind === 'image').length,
     pdfs: files.filter((f) => f.kind === 'pdf').length,
     zips: files.filter((f) => f.kind === 'zip' || f.kind === 'other').length,
-    links: linksOf([d.url, desc].filter(Boolean).join('\n')).length,
+    links: 0,
   }
 }
 export function toProject(round: Round, list: any[], d: any): Project {
@@ -152,11 +152,8 @@ export function toProject(round: Round, list: any[], d: any): Project {
     nominationKey: nomKeyOfApp(d),
     student: nomKeyOfApp(d) === STUDENT_KEY,
     faculty: show ? String(d.faculty || '').trim() : '',
-    desc: (() => {
-      const own = String(d.juryDesc || '').trim()
-      return own || cleanDesc(d.desc)
-    })(),
-    links: linksOf([d.url, String(d.juryDesc || '').trim() || cleanDesc(d.desc)].filter(Boolean).join('\n')),
+    desc: cleanDesc(String(d.juryDesc || '').trim() || d.desc),
+    links: [],
     files: juryFiles(d).map((f) => ({ fileId: f.fileId, kind: f.kind, name: f.name })),
   }
 }

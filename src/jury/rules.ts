@@ -60,9 +60,9 @@ export function juryFiles(d: any): JuryFile[] {
 }
 export const coverOf = (d: any) => juryFiles(d).find((f) => f.kind === 'image') || null
 
-/** Описание для жюри: без email, телефонов и ссылок на соцсети.
-    Ссылки на материалы (Google Drive, mega.nz, Behance, Canva…) остаются: у заявок без файлов
-    материалы часто лежат именно там. Контакты ищутся только в тексте вне ссылок. */
+/** Описание для жюри: без email, телефонов и ссылок. Материалы по ссылкам команда загружает
+    в заявку («Файлы проекта»), и жюри видит их в галерее — ссылки наружу не нужны.
+    Строки, от которых после удаления ссылки остался только заголовок («Материалы:»), тоже убираются. */
 const URL_RE = /(?:https?:\/\/|www\.)[^\s<>"')]+/gi
 const SOCIAL_RE = /(?:^|\.|\/\/)(instagram\.com|facebook\.com|fb\.com|fb\.me|t\.me|telegram\.me|wa\.me|vk\.com|tiktok\.com|linkedin\.com)(?:\/|$)/i
 const isPhone = (m: string) => {
@@ -71,23 +71,18 @@ const isPhone = (m: string) => {
   if (/^\s*\d{4}\s*[-–]\s*\d{4}\s*$/.test(m)) return false // годы «2019-2023»
   return /^\s*\+/.test(m) || dg.startsWith('0') || dg.startsWith('373') || dg.length >= 10
 }
-function cleanText(t: string) {
-  return t
+export function cleanDesc(v: unknown) {
+  return String(v || '')
+    .replace(URL_RE, ' ')
     .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '')
     .replace(/(^|\s)@[\w.]{3,}/g, '$1')
     .replace(/\+?\d[\d\s().-]{6,}\d/g, (m) => (isPhone(m) ? '' : m))
-}
-export function cleanDesc(v: unknown) {
-  const s = String(v || '')
-  let out = ''
-  let last = 0
-  for (const m of s.matchAll(URL_RE)) {
-    out += cleanText(s.slice(last, m.index))
-    if (!SOCIAL_RE.test(m[0].replace(/^www\./i, '//www.'))) out += m[0]
-    last = (m.index || 0) + m[0].length
-  }
-  out += cleanText(s.slice(last))
-  return out.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+    .split('\n')
+    .map((l) => l.replace(/[ \t]{2,}/g, ' ').trim())
+    .filter((l, i, a) => !/^[^.!?]{0,60}[:：]\s*$/.test(l) && !(l === '' && a[i - 1] === ''))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
 }
 
 /** Ссылки из текста описания (кроме соцсетей) — для строки «Ссылка на материалы». */

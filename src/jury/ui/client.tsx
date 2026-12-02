@@ -69,12 +69,11 @@ function mediaParts(t: Dict, m?: Media) {
   if (m.images) out.push(t.photos(m.images))
   if (m.pdfs) out.push(m.pdfs > 1 ? `${m.pdfs} ${t.pdfShort}` : t.pdfShort)
   if (m.zips) out.push(t.zipShort)
-  if (m.links) out.push(t.linkShort)
   return out
 }
 /** Плитка вместо обложки, если фото нет: показывает, в каком виде материалы. */
 function MediaTile({ t, m }: { t: Dict; m?: Media }) {
-  const label = m?.pdfs ? t.pdfShort : m?.zips ? t.zipShort : m?.links ? t.linkShort : ''
+  const label = m?.pdfs ? t.pdfShort : m?.zips ? t.zipShort : ''
   if (!label) return <span className="j-tile empty">{t.noFiles}</span>
   return (
     <span className="j-tile">
@@ -538,22 +537,11 @@ export function ProjectDetails({ lang, p, nomTitle }: { lang: JLang; p: Proj; no
   const t = DICTS[lang]
   const [clamp, setClamp] = useState(true)
   const zip = p.files.filter((f) => f.kind === 'zip' || f.kind === 'other')
-  const longDesc = p.desc.length > 500 || p.desc.split('\n').length > 8
+  const longDesc = p.desc.length > 320 || p.desc.split('\n').length > 5
   return (
     <div className="j-proj">
       <div style={{ minWidth: 0 }}>
-        {(p.files.some((f) => f.kind === 'image' || f.kind === 'pdf') || (!p.links.length && !zip.length)) && <Gallery t={t} p={p} />}
-        {p.links.length > 0 && (
-          <div className="j-links">
-            {p.links.map((u) => (
-              <a key={u} className="j-btn lg block" href={u} target="_blank" rel="noreferrer noopener">
-                <span>
-                  {t.openMaterials} ↗<small>{u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]}</small>
-                </span>
-              </a>
-            ))}
-          </div>
-        )}
+        {(p.files.some((f) => f.kind === 'image' || f.kind === 'pdf') || !zip.length) && <Gallery t={t} p={p} />}
         {zip.map((f) => (
           <ZipRow key={f.fileId} t={t} f={f} />
         ))}
@@ -578,8 +566,6 @@ export function ProjectDetails({ lang, p, nomTitle }: { lang: JLang; p: Proj; no
               <dd>{p.faculty}</dd>
             </>
           )}
-          <dt>{t.f.nomination}</dt>
-          <dd>{nomTitle}</dd>
           {p.location && (
             <>
               <dt>{t.f.location}</dt>
@@ -602,15 +588,7 @@ export function ProjectDetails({ lang, p, nomTitle }: { lang: JLang; p: Proj; no
         {p.desc && (
           <>
             <p className={`j-desc ${longDesc && clamp ? 'clamp' : ''}`}>
-              {p.desc.split(/((?:https?:\/\/|www\.)[^\s<>"')]+)/gi).map((part, k) =>
-                k % 2 ? (
-                  <a key={k} href={/^https?:/i.test(part) ? part : 'https://' + part} target="_blank" rel="noreferrer noopener" style={{ wordBreak: 'break-all' }}>
-                    {part}
-                  </a>
-                ) : (
-                  part
-                ),
-              )}
+              {p.desc}
             </p>
             {longDesc && clamp && (
               <button type="button" className="j-link" onClick={() => setClamp(false)}>
