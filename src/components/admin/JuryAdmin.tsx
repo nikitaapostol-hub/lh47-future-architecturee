@@ -234,14 +234,22 @@ export function PrepareFiles() {
               let failed = 0
               for (let i = 0; i < todo.length; i++) {
                 let left = todo[i].files
+                let errors = 0
                 for (let step = 0; left > 0 && step < 50; step++) {
-                  setMsg(`Готовлю заявку ${i + 1} из ${todo.length}: ${todo[i].title} — осталось файлов: ${left}…`)
-                  const r = await fetch('/api/jury-admin/prepare', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: todo[i].id }) })
-                  const j = await r.json().catch(() => ({}))
-                  if (!r.ok) {
-                    failed++
-                    break
+                  setMsg(`Готовлю заявку ${i + 1} из ${todo.length}: ${todo[i].title} — осталось файлов: ${left}${errors ? ` (повтор ${errors})` : ''}…`)
+                  // сбой сети или сервера — пауза и ещё раз, до трёх раз подряд; потом к следующей заявке
+                  const j = await fetch('/api/jury-admin/prepare', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: todo[i].id }) })
+                    .then(async (r) => (r.ok ? r.json() : null))
+                    .catch(() => null)
+                  if (!j) {
+                    if (++errors >= 3) {
+                      failed++
+                      break
+                    }
+                    await new Promise((res) => setTimeout(res, 3000 * errors))
+                    continue
                   }
+                  errors = 0
                   pages += j.added || 0
                   failed += j.failed || 0
                   left = j.left ?? 0
