@@ -38,6 +38,8 @@ const KNOWN: Known[] = [
   { match: /гросу|гроссу|grosu/i, img: '/img/sp-grosu-n.jpg', crop: FULL },
   { match: /харди|hardy/i, img: '/img/sp-hardy-n.jpg', crop: FULL },
   { match: /бурунчук|burunciuc/i, img: '/img/sp-burunciuc-n.jpg', crop: FULL },
+  { match: /соломон|solomon/i, img: '/img/sp-solomon-n.jpg', crop: FULL },
+  { match: /бивол|bivol/i, img: '/img/sp-bivol-n.jpg', crop: FULL },
 ]
 
 const DEFAULTS: Record<Lang, { name: string; role: string }[]> = {
