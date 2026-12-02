@@ -15,9 +15,9 @@ async function findFile(fileId: string, reqHeaders: Headers) {
   const payload = await payloadP()
   const { user } = await payload.auth({ headers: reqHeaders })
   if (user) {
-    const { docs } = await payload.find({ collection: 'award-applications', depth: 0, limit: 5000, pagination: false, overrideAccess: true, select: { files: true } as any })
+    const { docs } = await payload.find({ collection: 'award-applications', depth: 0, limit: 5000, pagination: false, overrideAccess: true, select: { files: true, juryDerived: true } as any })
     for (const d of docs as any[]) {
-      const f = parseFiles(d.files).find((x) => x.fileId === fileId)
+      const f = parseFiles(d.files).find((x) => x.fileId === fileId) || juryFiles(d).find((x) => x.fileId === fileId)
       if (f) return f
     }
     return null

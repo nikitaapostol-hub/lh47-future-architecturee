@@ -85,7 +85,7 @@ export const titleOf = (titles: Map<string, Record<JLang, string>>, key: string,
 const SELECT = {
   track: true, nomination: true, project: true, name: true, org: true, faculty: true, location: true, area: true, year: true,
   desc: true, juryDesc: true, files: true, url: true, status: true, juryEligible: true, juryCover: true, juryHiddenFiles: true,
-  finalistRound: true, createdAt: true,
+  finalistRound: true, createdAt: true, juryDerived: true,
 } as any
 
 /** Заявки раунда по номинациям (только допущенные и только включённые номинации). */

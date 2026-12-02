@@ -5,7 +5,7 @@ import type { AdminViewServerProps } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { redirect } from 'next/navigation'
 import { roundResults } from '@/jury/results'
-import { FinalistButton, LaunchFinal, RemindButton, SheetsButton } from './JuryAdmin'
+import { FinalistButton, LaunchFinal, PrepareFiles, RemindButton, SheetsButton } from './JuryAdmin'
 
 const th = { textAlign: 'left' as const, padding: '8px 10px', fontSize: 12, fontWeight: 500, opacity: 0.7, borderBottom: '1px solid var(--theme-elevation-150)', whiteSpace: 'nowrap' as const }
 const td = { padding: '10px', verticalAlign: 'top' as const, borderBottom: '1px solid var(--theme-elevation-100)', fontSize: 14 }
@@ -51,6 +51,7 @@ export async function JuryResultsView({ initPageResult, params, searchParams }: 
         <a style={a} href={`/api/jury-admin/export.csv?round=${current.id}`}>Скачать CSV</a>
         <SheetsButton round={current.id} />
         <RemindButton />
+        <PrepareFiles />
         <a style={a} href={`/jury/show?round=${current.id}`} target="_blank" rel="noreferrer">Показ финалистов</a>
         {!current.sourceRound && current.status !== 'final' && <LaunchFinal round={current.id} />}
       </div>
