@@ -1,6 +1,6 @@
-/* PUT /api/jury/abstain/:key {on: boolean} — воздержаться в номинации (или «Не выбирать») / отменить.
-   Воздержание снимает выбор в этой номинации. */
-import { clientIp, currentMember, enabledNoms, fail, log, ok, payloadP, activeRound, stateOf, withLock } from '@/jury/server'
+/* PUT /api/jury/abstain/:key {on: boolean} — «Не допущен» в категории с одной заявкой / отменить.
+   В остальных категориях воздержаться нельзя: нужно выбрать проекты. */
+import { clientIp, currentMember, enabledNoms, fail, log, ok, payloadP, activeRound, stateOf, withLock, roundApps } from '@/jury/server'
 
 export async function PUT(request: Request, { params }: { params: Promise<{ key: string }> }) {
   const idx = Number((await params).key)
@@ -14,6 +14,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ key:
   if (stateOf(round, member) !== 'open') return fail(403, 'closed')
   const n = enabledNoms(round)[idx - 1]
   if (!n) return fail(404, 'not_found')
+  if (on && ((await roundApps(payload, round)).get(n.key) || []).length !== 1) return fail(400, 'no_abstain')
   await withLock(payload, round.id, member.id, async (q) => {
     if (on) {
       await q(`DELETE FROM jury_marks WHERE round_id = $1 AND member_id = $2 AND nomination_key = $3 AND kind = 'pick'`, [round.id, member.id, n.key])

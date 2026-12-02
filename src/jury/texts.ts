@@ -14,6 +14,11 @@ function plRo(n: number, f: [string, string, string]) {
 }
 
 const RU = {
+  photos: (n: number) => `${n} фото`,
+  pdfShort: 'PDF',
+  zipShort: 'Архив',
+  linkShort: 'Ссылка',
+  openMaterials: 'Открыть материалы',
   title: 'Голосование жюри · Future Architecture Award 2026',
   code: 'Код',
   signIn: 'Войти',
@@ -71,6 +76,11 @@ const RU = {
 export type Dict = typeof RU
 
 const RO: Dict = {
+  photos: (n) => `${n} foto`,
+  pdfShort: 'PDF',
+  zipShort: 'Arhivă',
+  linkShort: 'Link',
+  openMaterials: 'Deschideți materialele',
   title: 'Votul juriului · Future Architecture Award 2026',
   code: 'Cod',
   signIn: 'Intrați',
@@ -127,6 +137,11 @@ const RO: Dict = {
 }
 
 const EN: Dict = {
+  photos: (n) => `${n} ${n === 1 ? 'photo' : 'photos'}`,
+  pdfShort: 'PDF',
+  zipShort: 'Archive',
+  linkShort: 'Link',
+  openMaterials: 'Open materials',
   title: 'Jury voting · Future Architecture Award 2026',
   code: 'Code',
   signIn: 'Sign in',

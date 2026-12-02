@@ -253,3 +253,13 @@ h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
   .j-item-th { width: 72px; }
   .j-star { width: 56px; }
 }
+
+/* материалы без фото: плитка с типом и строка «12 фото · PDF · Ссылка» */
+.j-tile { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; color: var(--ink); background: var(--paper); }
+.j-tile b { font-size: 12px; letter-spacing: .04em; }
+.j-tile.empty { padding: 6px; font-size: 11px; line-height: 1.2; text-align: center; color: var(--muted); }
+.j-media-line { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.j-media-line i { font-style: normal; font-size: 12px; padding: 1px 7px; border-radius: 999px; background: var(--paper); color: var(--ink); }
+.j-links { display: grid; gap: 8px; margin: 12px 0; }
+.j-links .j-btn { justify-content: flex-start; white-space: normal; text-align: left; padding-block: 8px; }
+.j-links .j-btn small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }

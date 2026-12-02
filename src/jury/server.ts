@@ -109,8 +109,11 @@ export function numberOf(round: Round, list: any[], d: any) {
   return String(list.indexOf(d) + 1).padStart(2, '0')
 }
 
+/** Что приложено к проекту: число фото, PDF, архивов и ссылок на материалы. */
+export type Media = { images: number; pdfs: number; zips: number; links: number }
 export type Card = {
   id: number; num: string; title: string; authors: string; org: string; location: string; year: string; area: string; cover: string | null
+  media: Media
 }
 export type Project = Card & {
   nominationKey: string; desc: string; links: string[]; faculty: string; student: boolean
@@ -129,6 +132,17 @@ export function toCard(round: Round, list: any[], d: any): Card {
     year: String(d.year || '').trim(),
     area: String(d.area || '').trim(),
     cover: coverOf(d)?.fileId || null,
+    media: mediaOf(d),
+  }
+}
+export function mediaOf(d: any): Media {
+  const files = juryFiles(d)
+  const desc = String(d.juryDesc || '').trim() || cleanDesc(d.desc)
+  return {
+    images: files.filter((f) => f.kind === 'image').length,
+    pdfs: files.filter((f) => f.kind === 'pdf').length,
+    zips: files.filter((f) => f.kind === 'zip' || f.kind === 'other').length,
+    links: linksOf([d.url, desc].filter(Boolean).join('\n')).length,
   }
 }
 export function toProject(round: Round, list: any[], d: any): Project {

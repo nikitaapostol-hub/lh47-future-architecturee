@@ -62,6 +62,34 @@ function byLine(c: { authors: string; org: string }) {
   return [c.authors, c.org].filter(Boolean).join(' · ')
 }
 
+/** «12 фото · PDF · Архив · Ссылка» — что приложено к проекту. */
+function mediaParts(t: Dict, m?: Media) {
+  if (!m) return []
+  const out: string[] = []
+  if (m.images) out.push(t.photos(m.images))
+  if (m.pdfs) out.push(m.pdfs > 1 ? `${m.pdfs} ${t.pdfShort}` : t.pdfShort)
+  if (m.zips) out.push(t.zipShort)
+  if (m.links) out.push(t.linkShort)
+  return out
+}
+/** Плитка вместо обложки, если фото нет: показывает, в каком виде материалы. */
+function MediaTile({ t, m }: { t: Dict; m?: Media }) {
+  const label = m?.pdfs ? t.pdfShort : m?.zips ? t.zipShort : m?.links ? t.linkShort : ''
+  if (!label) return <span className="j-tile empty">{t.noFiles}</span>
+  return (
+    <span className="j-tile">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        {m?.links && !m?.pdfs && !m?.zips ? (
+          <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        ) : (
+          <path d="M6 2.8h8l4 4V21H6zM14 2.8V7h4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+        )}
+      </svg>
+      <b>{label}</b>
+    </span>
+  )
+}
+
 /* ——— шапка ——— */
 
 export function Header({ lang, home = '/jury', langs = true }: { lang: JLang; home?: string; langs?: boolean }) {
@@ -345,7 +373,8 @@ export function Home({ lang, d }: { lang: JLang; d: HomeData }) {
 
 /* ——— 3. Категория: проекты списком, каждый раскрывается ——— */
 
-type CardT = { id: number; num: string; title: string; authors: string; org: string; location: string; year: string; area: string; cover: string | null }
+type Media = { images: number; pdfs: number; zips: number; links: number }
+type CardT = { id: number; num: string; title: string; authors: string; org: string; location: string; year: string; area: string; cover: string | null; media?: Media }
 type Proj = CardT & { desc: string; links: string[]; faculty: string; student: boolean; files: { fileId: string; kind: string; name: string }[] }
 type NomData = {
   state: string; final: boolean; allowComments: boolean
@@ -513,7 +542,18 @@ export function ProjectDetails({ lang, p, nomTitle }: { lang: JLang; p: Proj; no
   return (
     <div className="j-proj">
       <div style={{ minWidth: 0 }}>
-        <Gallery t={t} p={p} />
+        {(p.files.some((f) => f.kind === 'image' || f.kind === 'pdf') || (!p.links.length && !zip.length)) && <Gallery t={t} p={p} />}
+        {p.links.length > 0 && (
+          <div className="j-links">
+            {p.links.map((u) => (
+              <a key={u} className="j-btn lg block" href={u} target="_blank" rel="noreferrer noopener">
+                <span>
+                  {t.openMaterials} ↗<small>{u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]}</small>
+                </span>
+              </a>
+            ))}
+          </div>
+        )}
         {zip.map((f) => (
           <ZipRow key={f.fileId} t={t} f={f} />
         ))}
@@ -578,16 +618,6 @@ export function ProjectDetails({ lang, p, nomTitle }: { lang: JLang; p: Proj; no
               </button>
             )}
           </>
-        )}
-        {p.links.length > 0 && (
-          <div style={{ marginTop: 14, display: 'grid', gap: 4 }}>
-            <span className="j-muted">{t.materials}</span>
-            {p.links.map((u) => (
-              <a key={u} href={u} target="_blank" rel="noreferrer noopener" style={{ wordBreak: 'break-all' }}>
-                {u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]} ↗
-              </a>
-            ))}
-          </div>
         )}
       </div>
     </div>
@@ -720,6 +750,10 @@ export function Nomination({ lang, d }: { lang: JLang; d: NomData }) {
         <div className="j-nhead">
           {d.final && <span className="j-stage-tag">{t.final}</span>}
           <h1>{d.nom.title}</h1>
+          <p className="j-muted">
+            {t.projects(d.cards.length)}
+            {d.nom.single ? '' : ` · ${t.upTo(d.nom.quota)}`}
+          </p>
           {d.nom.description && <p className="desc">{d.nom.description}</p>}
         </div>
         {!d.nom.single && (
@@ -754,7 +788,9 @@ export function Nomination({ lang, d }: { lang: JLang; d: NomData }) {
                       {c.cover ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={img(c.cover, 480)} alt="" loading="lazy" decoding="async" />
-                      ) : null}
+                      ) : (
+                        <MediaTile t={t} m={c.media} />
+                      )}
                       {viewed.includes(c.id) && <span className="j-seen" aria-hidden="true" />}
                     </span>
                     <span className="j-item-text">
@@ -762,6 +798,13 @@ export function Nomination({ lang, d }: { lang: JLang; d: NomData }) {
                       <b>{c.title || '—'}</b>
                       {byLine(c) && <span className="by">{byLine(c)}</span>}
                       {metaLine(c) && <span className="meta">{metaLine(c)}</span>}
+                      {mediaParts(t, c.media).length > 0 && (
+                        <span className="j-media-line">
+                          {mediaParts(t, c.media).map((x) => (
+                            <i key={x}>{x}</i>
+                          ))}
+                        </span>
+                      )}
                     </span>
                     <span className="j-chev" aria-hidden="true">
                       {isOpen ? '−' : '+'}
@@ -828,13 +871,6 @@ export function Nomination({ lang, d }: { lang: JLang; d: NomData }) {
             )
           })}
         </div>
-        {!ro && !abst && !d.nom.single && (
-          <div className="j-abstain">
-            <button type="button" className="j-link j-muted" onClick={() => abstain(true)}>
-              {t.abstain}
-            </button>
-          </div>
-        )}
       </main>
       <div className="j-dock">
         <div className="j-wrap">
