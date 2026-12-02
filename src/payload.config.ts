@@ -13,6 +13,7 @@ import sharp from 'sharp'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { ForumApplications, CommunityApplications, AwardApplications } from './collections/Applications'
+import { JuryRounds, JuryMembers, JuryBallots, JuryMarks, JuryLog } from './collections/Jury'
 import { HomePage, ForumPage, AwardPage, CommonPage } from './globals/pages'
 import { SiteSettings } from './globals/SiteSettings'
 
@@ -61,6 +62,11 @@ export default buildConfig({
         Logo: '/components/admin/Brand#Logo',
         Icon: '/components/admin/Brand#Icon',
       },
+      // Голосование жюри: страница итогов и пункт меню
+      views: {
+        juryResults: { Component: '/components/admin/JuryResults#JuryResultsView', path: '/jury-results' },
+      },
+      afterNavLinks: ['/components/admin/JuryAdmin#NavLink'],
     },
     // Первый экран админки — один блок: новые заявки и ссылки на страницы.
     dashboard: {
@@ -75,7 +81,7 @@ export default buildConfig({
   i18n: { supportedLanguages: { ru }, fallbackLanguage: 'ru' },
   // Языков сайта три, но переключатель в админке не нужен:
   // каждое поле хранит RU, RO и EN рядом (см. cms/build.ts → l3).
-  collections: [CommunityApplications, ForumApplications, AwardApplications, Media, Users],
+  collections: [CommunityApplications, ForumApplications, AwardApplications, JuryRounds, JuryMembers, JuryBallots, JuryMarks, JuryLog, Media, Users],
   globals: [HomePage, ForumPage, AwardPage, CommonPage, SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

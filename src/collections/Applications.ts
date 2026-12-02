@@ -4,6 +4,7 @@ import { autoreplyHtml, notifyHtml, notifyText, sendSafe } from '@/lib/mail'
 import type { MailRow, NotifyMail, Section } from '@/lib/mail'
 import { toSheet } from '@/lib/sheets'
 import { toRuNomination } from '@/lib/nominations'
+import { applicationJuryFields } from './Jury'
 
 /* Входящие заявки. Сайт пишет, админка читает.
    На создание записи уходит письмо команде и автоответ заявителю. */
@@ -29,6 +30,12 @@ const STATUS: Field = {
   admin: { position: 'sidebar' },
   access: { create: ({ req }: any) => Boolean(req.user), update: ({ req }: any) => Boolean(req.user) },
 }
+
+/** У заявок премии есть ещё «Финалист» — его ставит отметка в итогах голосования жюри. */
+const AWARD_STATUS: Field = {
+  ...(STATUS as any),
+  options: [...(STATUS as any).options, { label: '★ Финалист', value: 'finalist' }],
+} as Field
 
 const NOTE: Field = {
   name: 'note',
@@ -312,6 +319,13 @@ export const AwardApplications: CollectionConfig = {
   access: inboxAccess,
   hooks: {
     beforeOperation: [honeypot],
+    // отклонённая заявка снимается с голосования жюри
+    beforeChange: [
+      ({ data, originalDoc }: any) => {
+        if (data?.status === 'declined' && originalDoc?.status !== 'declined') data.juryEligible = false
+        return data
+      },
+    ],
     afterChange: [
       toSheet('award-applications'),
       notify(
@@ -360,8 +374,9 @@ export const AwardApplications: CollectionConfig = {
       admin: { description: 'Имя файла и ссылка, по одному в строке. Файлы лежат в закрытом хранилище: ссылка открывается, только когда вы вошли в админку.' },
     },
     { name: 'url', type: 'text', label: 'Ссылка на материалы', admin: { condition: (d: any) => Boolean(d?.url) } },
-    STATUS,
+    AWARD_STATUS,
     NOTE,
+    ...applicationJuryFields,
     ...META,
   ],
 }

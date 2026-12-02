@@ -154,7 +154,7 @@ const AUTO: Record<Lang, { kicker: string; footer: string }> = {
 /** Автоответ заявителю. Текст — из админки («Настройки сайта → Почта»):
     первый короткий абзац («Здравствуйте!») становится заголовком, подпись
     с адресом сайта не дублируется — она уже есть в подвале письма. */
-export function autoreplyHtml(opts: { lang?: string; text: string; section?: Section }) {
+export function autoreplyHtml(opts: { lang?: string; text: string; section?: Section; kicker?: string }) {
   const lang: Lang = opts.lang === 'ro' || opts.lang === 'en' ? opts.lang : 'ru'
   const t = AUTO[lang]
   const href = SITE + (lang === 'ru' ? '/' : '/' + lang)
@@ -170,7 +170,7 @@ export function autoreplyHtml(opts: { lang?: string; text: string; section?: Sec
     .join('')
   const body = `
     <tr><td>
-      ${label(opts.section || 'home', t.kicker)}
+      ${label(opts.section || 'home', opts.kicker || t.kicker)}
       ${title ? `<div style="margin-top:14px;font:bold 24px/1.2 ${FONT};color:${INK};letter-spacing:-.01em">${esc(title)}</div>` : ''}
     </td></tr>
     <tr><td style="padding-top:18px">${paragraphs}</td></tr>`

@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { SITE } from '@/i18n/links'
 
 /** Админка и служебные маршруты в индекс не нужны. */
-const PRIVATE = ['/admin', '/api/']
+const PRIVATE = ['/admin', '/api/', '/jury']
 
 /** Поисковые и AI-краулеры, которым сайт открыт явно: так сайт попадает
     и в обычную выдачу, и в ответы ChatGPT, Claude, Perplexity, Gemini. */
