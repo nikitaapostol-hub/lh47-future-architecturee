@@ -42,10 +42,19 @@ export function parseFiles(files: unknown): JuryFile[] {
   return out
 }
 
-/** Файлы, которые видит жюри: без скрытых командой, обложка — первой. */
+/** Файлы, которые видит жюри: без скрытых командой, обложка — первой.
+    PDF и архивы, уже разложенные на картинки (juryDerived), заменяются этими картинками. */
 export function juryFiles(d: any): JuryFile[] {
   const hidden: string[] = Array.isArray(d?.juryHiddenFiles) ? d.juryHiddenFiles : []
-  const list = parseFiles(d?.files).filter((f) => !hidden.includes(f.fileId))
+  const derived: { fileId: string; name: string; path: string; from: string }[] = Array.isArray(d?.juryDerived) ? d.juryDerived : []
+  const out: JuryFile[] = []
+  for (const f of parseFiles(d?.files)) {
+    if (hidden.includes(f.fileId)) continue
+    const pages = derived.filter((x) => x.from === f.fileId && x.path?.startsWith('jury-derived/'))
+    if (pages.length) for (const x of pages) out.push({ fileId: x.fileId, name: x.name, ext: 'webp', kind: 'image', path: x.path })
+    else out.push(f)
+  }
+  const list = out
   const cover = d?.juryCover && list.find((f) => f.fileId === d.juryCover && f.kind === 'image')
   return cover ? [cover, ...list.filter((f) => f !== cover)] : list
 }

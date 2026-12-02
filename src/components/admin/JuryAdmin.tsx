@@ -211,3 +211,53 @@ export function RemindButton() {
     </>
   )
 }
+
+/** На странице итогов: разложить PDF и архивы заявок на картинки для жюри. Можно запускать повторно —
+    готовое пропускается, новые файлы добавляются. */
+export function PrepareFiles() {
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        style={btn}
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true)
+          try {
+            const { todo } = await call('/api/jury-admin/prepare', 'GET')
+            if (!todo.length) {
+              setMsg('Все PDF и архивы уже подготовлены.')
+            } else {
+              let pages = 0
+              let failed = 0
+              for (let i = 0; i < todo.length; i++) {
+                let left = todo[i].files
+                for (let step = 0; left > 0 && step < 50; step++) {
+                  setMsg(`Готовлю заявку ${i + 1} из ${todo.length}: ${todo[i].title} — осталось файлов: ${left}…`)
+                  const r = await fetch('/api/jury-admin/prepare', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: todo[i].id }) })
+                  const j = await r.json().catch(() => ({}))
+                  if (!r.ok) {
+                    failed++
+                    break
+                  }
+                  pages += j.added || 0
+                  failed += j.failed || 0
+                  left = j.left ?? 0
+                }
+              }
+              setMsg(`Готово: заявок ${todo.length}, картинок ${pages}${failed ? `, не удалось открыть файлов: ${failed}` : ''}.`)
+            }
+          } catch (e) {
+            setMsg('Ошибка: ' + (e as Error).message)
+          }
+          setBusy(false)
+        }}
+      >
+        Подготовить PDF и архивы для жюри
+      </button>
+      {msg && <span style={{ fontSize: 13 }}>{msg}</span>}
+    </>
+  )
+}

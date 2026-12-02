@@ -359,6 +359,9 @@ export const applicationJuryFields: Field[] = [
       },
       { name: 'juryCover', type: 'text', admin: { hidden: true } },
       { name: 'juryHiddenFiles', type: 'json', admin: { hidden: true } },
+      // PDF и архивы, разложенные на картинки для жюри (кнопка «Подготовить PDF и архивы» в итогах)
+      { name: 'juryDerived', type: 'json', admin: { hidden: true } },
+      { name: 'juryDerivedFailed', type: 'json', admin: { hidden: true } },
       { name: 'finalistRound', type: 'relationship', relationTo: 'jury-rounds', label: 'Финалист раунда' },
     ],
   },

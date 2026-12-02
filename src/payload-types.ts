@@ -250,6 +250,24 @@ export interface AwardApplication {
     | number
     | boolean
     | null;
+  juryDerived?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  juryDerivedFailed?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   finalistRound?: (number | null) | JuryRound;
   lang?: string | null;
   source?: string | null;
@@ -610,6 +628,8 @@ export interface AwardApplicationsSelect<T extends boolean = true> {
   juryDesc?: T;
   juryCover?: T;
   juryHiddenFiles?: T;
+  juryDerived?: T;
+  juryDerivedFailed?: T;
   finalistRound?: T;
   lang?: T;
   source?: T;
