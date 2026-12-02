@@ -27,6 +27,7 @@ const STATUS: Record<string, string> = {
   progress: 'В работе',
   accepted: 'Принята',
   declined: 'Отклонена',
+  finalist: 'Финалист',
 }
 
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || 'https://future-arch.md').replace(/\/$/, '')

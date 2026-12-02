@@ -70,6 +70,11 @@ export interface Config {
     'community-applications': CommunityApplication;
     'forum-applications': ForumApplication;
     'award-applications': AwardApplication;
+    'jury-rounds': JuryRound;
+    'jury-members': JuryMember;
+    'jury-ballots': JuryBallot;
+    'jury-marks': JuryMark;
+    'jury-log': JuryLog;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -82,6 +87,11 @@ export interface Config {
     'community-applications': CommunityApplicationsSelect<false> | CommunityApplicationsSelect<true>;
     'forum-applications': ForumApplicationsSelect<false> | ForumApplicationsSelect<true>;
     'award-applications': AwardApplicationsSelect<false> | AwardApplicationsSelect<true>;
+    'jury-rounds': JuryRoundsSelect<false> | JuryRoundsSelect<true>;
+    'jury-members': JuryMembersSelect<false> | JuryMembersSelect<true>;
+    'jury-ballots': JuryBallotsSelect<false> | JuryBallotsSelect<true>;
+    'jury-marks': JuryMarksSelect<false> | JuryMarksSelect<true>;
+    'jury-log': JuryLogSelect<false> | JuryLogSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -220,15 +230,174 @@ export interface AwardApplication {
    */
   files?: string | null;
   url?: string | null;
-  status?: ('new' | 'progress' | 'accepted' | 'declined') | null;
+  status?: ('new' | 'progress' | 'accepted' | 'declined' | 'finalist') | null;
   /**
    * Видна только в админке.
    */
   note?: string | null;
+  juryEligible?: boolean | null;
+  /**
+   * Пусто — жюри видит описание заявки, из которого убраны email, телефоны и ссылки на соцсети.
+   */
+  juryDesc?: string | null;
+  juryCover?: string | null;
+  juryHiddenFiles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  finalistRound?: (number | null) | JuryRound;
   lang?: string | null;
   source?: string | null;
   utm?: string | null;
   submittedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Одновременно открыт только один раунд. Номинации заполняются сами при создании раунда.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jury-rounds".
+ */
+export interface JuryRound {
+  id: number;
+  title: string;
+  status: 'draft' | 'open' | 'closed' | 'final';
+  opensAt: string;
+  closesAt: string;
+  showAuthors?: boolean | null;
+  allowComments?: boolean | null;
+  intro?: {
+    ru?: string | null;
+    ro?: string | null;
+    en?: string | null;
+  };
+  howTo?: {
+    ru?: string | null;
+    ro?: string | null;
+    en?: string | null;
+  };
+  invite?: {
+    ru?: string | null;
+    ro?: string | null;
+    en?: string | null;
+  };
+  /**
+   * K — сколько проектов выбирает член жюри. «student» — студенческий конкурс.
+   */
+  nominations?:
+    | {
+        key: string;
+        enabled?: boolean | null;
+        quota: number;
+        finalists?: number | null;
+        description?: {
+          ru?: string | null;
+          ro?: string | null;
+          en?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Для второго раунда. Квота по умолчанию — 1.
+   */
+  sourceRound?: (number | null) | JuryRound;
+  numbers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jury-members".
+ */
+export interface JuryMember {
+  id: number;
+  name: string;
+  email: string;
+  country?: string | null;
+  lang?: ('ru' | 'ro' | 'en') | null;
+  title?: string | null;
+  note?: string | null;
+  active?: boolean | null;
+  /**
+   * Если пусто — дедлайн раунда.
+   */
+  deadlineOverride?: string | null;
+  juryStatus?: string | null;
+  invitedAt?: string | null;
+  firstOpenedAt?: string | null;
+  lastSeenAt?: string | null;
+  failedAttempts?: number | null;
+  lockedUntil?: string | null;
+  tokenHash?: string | null;
+  codeHash?: string | null;
+  accessSealed?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jury-ballots".
+ */
+export interface JuryBallot {
+  id: number;
+  round: number | JuryRound;
+  member: number | JuryMember;
+  status?: ('draft' | 'submitted') | null;
+  submittedAt?: string | null;
+  abstained?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jury-marks".
+ */
+export interface JuryMark {
+  id: number;
+  round: number | JuryRound;
+  member: number | JuryMember;
+  application: number | AwardApplication;
+  nominationKey: string;
+  kind: 'pick' | 'conflict';
+  comment?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jury-log".
+ */
+export interface JuryLog {
+  id: number;
+  member?: (number | null) | JuryMember;
+  round?: (number | null) | JuryRound;
+  action: 'login' | 'fail' | 'pick' | 'unpick' | 'conflict' | 'unconflict' | 'abstain' | 'submit';
+  applicationId?: number | null;
+  ip?: string | null;
+  at: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -312,6 +481,26 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'award-applications';
         value: number | AwardApplication;
+      } | null)
+    | ({
+        relationTo: 'jury-rounds';
+        value: number | JuryRound;
+      } | null)
+    | ({
+        relationTo: 'jury-members';
+        value: number | JuryMember;
+      } | null)
+    | ({
+        relationTo: 'jury-ballots';
+        value: number | JuryBallot;
+      } | null)
+    | ({
+        relationTo: 'jury-marks';
+        value: number | JuryMark;
+      } | null)
+    | ({
+        relationTo: 'jury-log';
+        value: number | JuryLog;
       } | null)
     | ({
         relationTo: 'media';
@@ -428,10 +617,134 @@ export interface AwardApplicationsSelect<T extends boolean = true> {
   url?: T;
   status?: T;
   note?: T;
+  juryEligible?: T;
+  juryDesc?: T;
+  juryCover?: T;
+  juryHiddenFiles?: T;
+  finalistRound?: T;
   lang?: T;
   source?: T;
   utm?: T;
   submittedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jury-rounds_select".
+ */
+export interface JuryRoundsSelect<T extends boolean = true> {
+  title?: T;
+  status?: T;
+  opensAt?: T;
+  closesAt?: T;
+  showAuthors?: T;
+  allowComments?: T;
+  intro?:
+    | T
+    | {
+        ru?: T;
+        ro?: T;
+        en?: T;
+      };
+  howTo?:
+    | T
+    | {
+        ru?: T;
+        ro?: T;
+        en?: T;
+      };
+  invite?:
+    | T
+    | {
+        ru?: T;
+        ro?: T;
+        en?: T;
+      };
+  nominations?:
+    | T
+    | {
+        key?: T;
+        enabled?: T;
+        quota?: T;
+        finalists?: T;
+        description?:
+          | T
+          | {
+              ru?: T;
+              ro?: T;
+              en?: T;
+            };
+        id?: T;
+      };
+  sourceRound?: T;
+  numbers?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jury-members_select".
+ */
+export interface JuryMembersSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  country?: T;
+  lang?: T;
+  title?: T;
+  note?: T;
+  active?: T;
+  deadlineOverride?: T;
+  juryStatus?: T;
+  invitedAt?: T;
+  firstOpenedAt?: T;
+  lastSeenAt?: T;
+  failedAttempts?: T;
+  lockedUntil?: T;
+  tokenHash?: T;
+  codeHash?: T;
+  accessSealed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jury-ballots_select".
+ */
+export interface JuryBallotsSelect<T extends boolean = true> {
+  round?: T;
+  member?: T;
+  status?: T;
+  submittedAt?: T;
+  abstained?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jury-marks_select".
+ */
+export interface JuryMarksSelect<T extends boolean = true> {
+  round?: T;
+  member?: T;
+  application?: T;
+  nominationKey?: T;
+  kind?: T;
+  comment?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jury-log_select".
+ */
+export interface JuryLogSelect<T extends boolean = true> {
+  member?: T;
+  round?: T;
+  action?: T;
+  applicationId?: T;
+  ip?: T;
+  at?: T;
   updatedAt?: T;
   createdAt?: T;
 }
