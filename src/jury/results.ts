@@ -25,9 +25,10 @@ export async function roundResults(payload: Payload, roundId: number) {
   const [apps, titles, members, ballots, marks] = await Promise.all([
     roundApps(payload, round),
     nominationTitles(payload),
-    pool.query('SELECT id, name, active FROM jury_members WHERE registered_at IS NOT NULL ORDER BY name').then((r: any) => r.rows),
-    pool.query('SELECT member_id, status, submitted_at FROM jury_ballots WHERE round_id = $1', [roundId]).then((r: any) => r.rows),
-    pool.query('SELECT member_id, application_id, kind, comment FROM jury_marks WHERE round_id = $1', [roundId]).then((r: any) => r.rows),
+    // тестовые коды в итогах не участвуют
+    pool.query('SELECT id, name, active FROM jury_members WHERE registered_at IS NOT NULL AND test IS NOT TRUE ORDER BY name').then((r: any) => r.rows),
+    pool.query('SELECT b.member_id, b.status, b.submitted_at FROM jury_ballots b JOIN jury_members m ON m.id = b.member_id WHERE b.round_id = $1 AND m.test IS NOT TRUE', [roundId]).then((r: any) => r.rows),
+    pool.query('SELECT k.member_id, k.application_id, k.kind, k.comment FROM jury_marks k JOIN jury_members m ON m.id = k.member_id WHERE k.round_id = $1 AND m.test IS NOT TRUE', [roundId]).then((r: any) => r.rows),
   ])
   const nameOf = new Map<number, string>(members.map((m: any) => [m.id, m.name]))
   const submitted = new Set<number>(ballots.filter((b: any) => b.status === 'submitted').map((b: any) => b.member_id))

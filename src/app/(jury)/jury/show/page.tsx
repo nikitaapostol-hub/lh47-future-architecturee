@@ -20,5 +20,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
     .map((n) => ({ title: n.title, total: r.submittedCount, items: n.rows.filter((x) => x.finalist).map((x) => ({ card: x.card, votes: x.votes, images: x.images })) }))
     .filter((n) => n.items.length)
   if (!noms.length) redirect(`/admin/jury-results?round=${roundId}`)
-  return <Show noms={noms} />
+  return <Show noms={noms} back={`/admin/jury-results?round=${roundId}`} />
 }
