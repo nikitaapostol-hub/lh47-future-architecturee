@@ -1,5 +1,4 @@
 import type { CollectionBeforeOperationHook, CollectionConfig, Field } from 'payload'
-import { APIError } from 'payload'
 import { autoreplyHtml, notifyHtml, notifyText, sendSafe } from '@/lib/mail'
 import type { MailRow, NotifyMail, Section } from '@/lib/mail'
 import { toSheet } from '@/lib/sheets'
@@ -42,7 +41,8 @@ const NOTE: Field = {
   type: 'textarea',
   label: 'Заметка команды',
   admin: { position: 'sidebar', description: 'Видна только в админке.' },
-  access: { create: ({ req }: any) => Boolean(req.user), update: ({ req }: any) => Boolean(req.user) },
+  // с формы заметку прислать нельзя; исключение — пометка ловушки для ботов (hook honeypot)
+  access: { create: ({ req }: any) => Boolean(req.user) || req?.context?.hpNote === true, update: ({ req }: any) => Boolean(req.user) },
 }
 
 /* ——— Проверка того, что пришло с формы ———
@@ -92,11 +92,19 @@ const EMAIL = (required: boolean): Field =>
     hooks: { beforeValidate: [({ value }: any) => (typeof value === 'string' ? value.trim().toLowerCase() || undefined : value)] },
   }) as Field
 
-/** Ловушка для ботов: невидимое поле hp заполняют только роботы. */
+/** Ловушка для ботов: невидимое поле hp. Его может заполнить и автозаполнение
+    браузера у живого человека (так 03.12.2026 отклонило заявку архитектора),
+    поэтому заявку НЕ отклоняем — сохраняем с пометкой в «Заметке команды»,
+    команда сама решает, спам это или нет. */
 const honeypot: CollectionBeforeOperationHook = ({ args, operation, req }) => {
-  if (operation === 'create' && !req.user) {
-    const hp = (args?.data as any)?.hp
-    if (typeof hp === 'string' && hp.trim()) throw new APIError('Bad request', 400)
+  if (operation === 'create' && !req.user && args?.data) {
+    const data = args.data as any
+    const hp = data.hp
+    if (typeof hp === 'string' && hp.trim()) {
+      data.note = 'Проверьте: заполнено скрытое поле защиты от ботов (может быть автозаполнение браузера).'
+      req.context = { ...(req.context || {}), hpNote: true }
+    }
+    delete data.hp
   }
   return args
 }

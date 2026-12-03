@@ -52,7 +52,7 @@ export function checkForm(form: HTMLFormElement, lang: Lang): boolean {
 }
 
 /** Значение невидимого поля-ловушки для ботов. */
-export const hpValue = (form: HTMLFormElement) => String((form.elements.namedItem('hp') as HTMLInputElement | null)?.value || '')
+export const hpValue = (form: HTMLFormElement) => String((form.elements.namedItem('fa_nb_check') as HTMLInputElement | null)?.value || '')
 
 function utm() {
   if (typeof window === 'undefined') return ''

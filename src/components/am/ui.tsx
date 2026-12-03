@@ -303,9 +303,13 @@ export function Honeypot() {
   return (
     <input
       type="text"
-      name="hp"
+      name="fa_nb_check"
       tabIndex={-1}
       autoComplete="off"
+      data-1p-ignore=""
+      data-lpignore="true"
+      data-bwignore="true"
+      data-form-type="other"
       aria-hidden="true"
       defaultValue=""
       style={{ position: 'absolute', left: '-10000px', top: 'auto', width: '1px', height: '1px', overflow: 'hidden', opacity: 0 }}
