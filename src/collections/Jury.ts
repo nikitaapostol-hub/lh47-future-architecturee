@@ -220,6 +220,16 @@ export const JuryMembers: CollectionConfig = {
         return data
       },
     ],
+    // Удаление кода: сначала его бюллетени и отметки (у них член жюри обязателен, база иначе не даёт удалить),
+    // записи журнала остаются без привязки к члену жюри.
+    beforeDelete: [
+      async ({ id, req }) => {
+        const pool = (req.payload.db as any).pool
+        await pool.query('DELETE FROM jury_marks WHERE member_id = $1', [id])
+        await pool.query('DELETE FROM jury_ballots WHERE member_id = $1', [id])
+        await pool.query('UPDATE jury_log SET member_id = NULL WHERE member_id = $1', [id])
+      },
+    ],
   },
   fields: [
     { type: 'ui', name: 'actions', admin: { components: { Field: '/components/admin/JuryAdmin#MemberActions' } } },
