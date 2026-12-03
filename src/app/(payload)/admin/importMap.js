@@ -3,6 +3,7 @@ import { JuryFiles as JuryFiles_e3820d4441ed427e302b468533d8986d } from '../../.
 import { AwardByNomination as AwardByNomination_01e44913a62d4b81458f51c9fbe5b756 } from '../../../components/admin/AwardByNomination'
 import { RoundLinks as RoundLinks_09204b80af6a8e5113b8751574b72c06 } from '../../../components/admin/JuryAdmin'
 import { MemberActions as MemberActions_09204b80af6a8e5113b8751574b72c06 } from '../../../components/admin/JuryAdmin'
+import { NameCell as NameCell_09204b80af6a8e5113b8751574b72c06 } from '../../../components/admin/JuryAdmin'
 import { CreateCodes as CreateCodes_09204b80af6a8e5113b8751574b72c06 } from '../../../components/admin/JuryAdmin'
 import { ItemLabel as ItemLabel_a22f15833f5c099d83eec5874403c04c } from '../../../components/admin/RowLabel'
 import { SpeakerLabel as SpeakerLabel_a22f15833f5c099d83eec5874403c04c } from '../../../components/admin/RowLabel'
@@ -22,6 +23,7 @@ export const importMap = {
   "/components/admin/AwardByNomination#AwardByNomination": AwardByNomination_01e44913a62d4b81458f51c9fbe5b756,
   "/components/admin/JuryAdmin#RoundLinks": RoundLinks_09204b80af6a8e5113b8751574b72c06,
   "/components/admin/JuryAdmin#MemberActions": MemberActions_09204b80af6a8e5113b8751574b72c06,
+  "/components/admin/JuryAdmin#NameCell": NameCell_09204b80af6a8e5113b8751574b72c06,
   "/components/admin/JuryAdmin#CreateCodes": CreateCodes_09204b80af6a8e5113b8751574b72c06,
   "/components/admin/RowLabel#ItemLabel": ItemLabel_a22f15833f5c099d83eec5874403c04c,
   "/components/admin/RowLabel#SpeakerLabel": SpeakerLabel_a22f15833f5c099d83eec5874403c04c,

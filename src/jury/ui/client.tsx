@@ -221,14 +221,14 @@ export function Register({ lang }: { lang: JLang }) {
         </label>
         <label className="j-field">
           <span>{t.email}</span>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={200} />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={200} required />
         </label>
         {err && (
           <p className="j-err" role="alert">
             {err}
           </p>
         )}
-        <button className={`j-btn dark lg block ${busy ? 'busy' : ''}`} type="submit" disabled={busy || name.trim().length < 2}>
+        <button className={`j-btn dark lg block ${busy ? 'busy' : ''}`} type="submit" disabled={busy || name.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())}>
           {t.next}
         </button>
       </form>
