@@ -839,10 +839,6 @@ export function Nomination({ lang, d }: { lang: JLang; d: NomData }) {
                           <span className="n">{det.comment.length}/500</span>
                         </div>
                       )}
-                      <label className="j-conflict">
-                        <input type="checkbox" checked={conf} disabled={ro} onChange={() => mark(c.id, conf ? 'none' : 'conflict')} />
-                        {t.conflict}
-                      </label>
                     </div>
                   </div>
                 )}

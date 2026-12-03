@@ -99,14 +99,14 @@ const csvCell = (v: unknown) => '"' + String(v ?? '').replace(/"/g, '""') + '"'
 
 /** CSV для Excel и Google Таблиц: UTF-8 с BOM, разделитель «;». */
 export function resultsCsv(r: Awaited<ReturnType<typeof roundResults>>) {
-  const head = ['Номинация', '№', 'Проект', 'Авторы', 'Компания / вуз', 'Голосов', 'Проголосовали', 'Кто выбрал', 'Не отправлено', 'Комментарии', 'Конфликт интересов', 'Проходит дальше']
+  const head = ['Номинация', '№', 'Проект', 'Авторы', 'Компания / вуз', 'Голосов', 'Проголосовали', 'Кто выбрал', 'Не отправлено', 'Комментарии', 'Проходит дальше']
   const lines = [head.map(csvCell).join(';')]
   for (const n of r.noms)
     for (const x of n.rows)
       lines.push(
         [
           n.title, x.card.num, x.card.title, x.card.authors, x.card.org, x.votes, r.submittedCount, x.voters.join(', '), x.partial.join(', '),
-          x.comments.map((c) => `${c.who}: ${c.text}`).join(' | '), x.conflicts.join(', '), x.pass ? 'да' : '',
+          x.comments.map((c) => `${c.who}: ${c.text}`).join(' | '), x.pass ? 'да' : '',
         ].map(csvCell).join(';'),
       )
   return '﻿' + lines.join('\r\n')
