@@ -5,7 +5,7 @@ import { getPayload, type Payload } from 'payload'
 import config from '@payload-config'
 import { cookies, headers } from 'next/headers'
 import { SESSION_COOKIE, readSession } from './crypto'
-import { cleanDesc, coverOf, eligible, juryFiles, nomKeyOfApp, seededOrder, STUDENT_KEY } from './rules'
+import { cleanDesc, cleanTitle, coverOf, eligible, juryFiles, nomKeyOfApp, seededOrder, STUDENT_KEY } from './rules'
 import { ru } from '@/i18n/ru'
 import { ro } from '@/i18n/ro'
 import { en } from '@/i18n/en'
@@ -125,7 +125,7 @@ export function toCard(round: Round, list: any[], d: any): Card {
   return {
     id: d.id,
     num: numberOf(round, list, d),
-    title: String(d.project || '').trim(),
+    title: cleanTitle(d.project),
     authors: show ? String(d.name || '').trim() : '',
     org: show ? String(d.org || '').trim() : '',
     location: String(d.location || '').trim(),

@@ -1,5 +1,5 @@
 /* /jury/show?round=… — показ финалистов на общем экране. Только для вошедших в админку.
-   Номинации сверху, финалисты по одному, стрелки ← →. */
+   Номинации сверху, финалисты по одному, стрелки ← →. В финале — все проекты финала с голосами. */
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { activeRound, payloadP } from '@/jury/server'
@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
   if (!roundId) redirect('/admin/jury-results')
   const r = await roundResults(payload, roundId)
   const noms = r.noms
-    .map((n) => ({ title: n.title, total: r.submittedCount, items: n.rows.filter((x) => x.finalist).map((x) => ({ card: x.card, votes: x.votes, images: x.images })) }))
+    .map((n) => ({ title: n.title, total: r.submittedCount, items: n.rows.filter((x) => (r.isFinal ? true : x.finalist)).map((x) => ({ card: x.card, votes: x.votes, images: x.images })) }))
     .filter((n) => n.items.length)
   if (!noms.length) redirect(`/admin/jury-results?round=${roundId}`)
   return <Show noms={noms} back={`/admin/jury-results?round=${roundId}`} />

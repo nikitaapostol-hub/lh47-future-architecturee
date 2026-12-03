@@ -79,6 +79,8 @@ export const JuryRounds: CollectionConfig = {
   labels: { singular: 'Этап голосования', plural: 'Этапы голосования' },
   admin: {
     group: GROUP,
+    // в меню не показываем: этапы ведутся кнопками на странице итогов («Перейти в финал», «Завершить голосование»)
+    hidden: true,
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'opensAt', 'closesAt'],
     hideAPIURL: true,
@@ -208,7 +210,8 @@ export const JuryMembers: CollectionConfig = {
     hideAPIURL: true,
     components: { beforeListTable: ['/components/admin/JuryAdmin#CreateCodes'] },
   },
-  access: teamAccess,
+  // создание — только кнопкой «Создать код» (API создаёт с overrideAccess), чтобы в списке не было второй кнопки «Создать»
+  access: { ...teamAccess, create: () => false },
   defaultSort: 'createdAt',
   hooks: {
     beforeChange: [
@@ -231,7 +234,7 @@ export const JuryMembers: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'name', type: 'text', label: 'Имя и фамилия' },
+        { name: 'name', type: 'text', label: 'Имя и фамилия', admin: { components: { Cell: '/components/admin/JuryAdmin#NameCell' } } },
         { name: 'email', type: 'email', label: 'Email' },
       ],
     },
@@ -279,7 +282,7 @@ const readOnlyAdmin = { read: team, create: () => false, update: () => false, de
 export const JuryBallots: CollectionConfig = {
   slug: 'jury-ballots',
   labels: { singular: 'Бюллетень', plural: 'Бюллетени' },
-  admin: { group: GROUP, defaultColumns: ['member', 'round', 'status', 'submittedAt'], hideAPIURL: true },
+  admin: { group: GROUP, defaultColumns: ['member', 'round', 'status', 'submittedAt'], hideAPIURL: true, hidden: true },
   access: readOnlyAdmin,
   indexes: [{ fields: ['round', 'member'], unique: true }],
   fields: [
@@ -303,7 +306,7 @@ export const JuryBallots: CollectionConfig = {
 export const JuryMarks: CollectionConfig = {
   slug: 'jury-marks',
   labels: { singular: 'Отметка жюри', plural: 'Отметки жюри' },
-  admin: { group: GROUP, defaultColumns: ['member', 'application', 'nominationKey', 'kind', 'updatedAt'], hideAPIURL: true },
+  admin: { group: GROUP, defaultColumns: ['member', 'application', 'nominationKey', 'kind', 'updatedAt'], hideAPIURL: true, hidden: true },
   access: readOnlyAdmin,
   indexes: [{ fields: ['round', 'member', 'application'], unique: true }],
   fields: [
@@ -328,7 +331,7 @@ export const JuryMarks: CollectionConfig = {
 export const JuryLog: CollectionConfig = {
   slug: 'jury-log',
   labels: { singular: 'Запись журнала', plural: 'Журнал жюри' },
-  admin: { group: GROUP, defaultColumns: ['at', 'member', 'action', 'applicationId', 'ip'], hideAPIURL: true },
+  admin: { group: GROUP, defaultColumns: ['at', 'member', 'action', 'applicationId', 'ip'], hideAPIURL: true, hidden: true },
   access: { read: team, create: () => false, update: () => false, delete: () => false },
   defaultSort: '-at',
   fields: [

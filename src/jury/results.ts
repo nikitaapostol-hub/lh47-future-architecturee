@@ -14,10 +14,12 @@ export type ResultRow = {
   comments: { who: string; text: string; partial: boolean }[]
   conflicts: string[]
   finalist: boolean
+  /** проходит дальше: в финал (этап 1) или больше всего голосов (финал) */
+  pass: boolean
   cut: boolean
   tie: boolean
 }
-export type ResultNom = { key: string; title: string; quota: number; finalists: number; rows: ResultRow[]; tie: boolean }
+export type ResultNom = { key: string; title: string; quota: number; finalists: number; single: boolean; rows: ResultRow[]; tie: boolean }
 
 export async function roundResults(payload: Payload, roundId: number) {
   const round: any = await payload.findByID({ collection: 'jury-rounds', id: roundId, depth: 0, overrideAccess: true })
@@ -33,6 +35,8 @@ export async function roundResults(payload: Payload, roundId: number) {
   const nameOf = new Map<number, string>(members.map((m: any) => [m.id, m.name]))
   const submitted = new Set<number>(ballots.filter((b: any) => b.status === 'submitted').map((b: any) => b.member_id))
   const active = members.filter((m: any) => m.active !== false)
+  const submittedCount = active.filter((m: any) => submitted.has(m.id)).length
+  const isFinal = Boolean(round.sourceRound)
 
   const noms: ResultNom[] = enabledNoms(round).map((n: any) => {
     const list = apps.get(n.key) || []
@@ -51,28 +55,36 @@ export async function roundResults(payload: Payload, roundId: number) {
         comments: picks.filter((m: any) => m.comment).map((m: any) => ({ who: nameOf.get(m.member_id) || '—', text: m.comment, partial: !submitted.has(m.member_id) })),
         conflicts: ms.filter((m: any) => m.kind === 'conflict').map((m: any) => nameOf.get(m.member_id) || '—'),
         finalist: String(d.finalistRound ?? '') === String(round.id),
+        pass: false,
         cut: false,
         tie: false,
       }
     })
     rows.sort((a, b) => b.votes - a.votes || a.card.num.localeCompare(b.card.num))
+    // Кто проходит дальше. Один проект — если «Допущен к награде» у большинства сохранивших ответы.
+    // Несколько — K проектов с наибольшим числом голосов (в финале K = 1); при ничьей на границе проходят все с равным числом.
+    const single = rows.length === 1
     let tie = false
-    if (rows.length > K) {
-      const edge = rows[K - 1].votes
-      if (edge > 0 && rows[K].votes === edge) {
-        tie = true
-        rows.forEach((r) => (r.tie = r.votes === edge))
-      }
+    if (single) rows[0].pass = submittedCount > 0 && rows[0].votes * 2 > submittedCount
+    else if (rows.length) {
+      const k = isFinal ? 1 : K
+      const edge = rows[Math.min(k, rows.length) - 1].votes
+      rows.forEach((r) => (r.pass = r.votes > 0 && r.votes >= edge))
+      tie = rows.filter((r) => r.pass).length > k
+      if (tie) rows.forEach((r) => (r.tie = r.pass && r.votes === edge))
     }
-    if (rows[K - 1]) rows[K - 1].cut = true
-    return { key: n.key, title: titleOf(titles, n.key, 'ru'), quota, finalists: K, rows, tie }
+    const last = rows.map((r) => r.pass).lastIndexOf(true)
+    if (last >= 0 && last < rows.length - 1) rows[last].cut = true
+    return { key: n.key, title: titleOf(titles, n.key, 'ru'), quota, finalists: K, single, rows, tie }
   })
 
   return {
     round,
     noms,
-    submittedCount: active.filter((m: any) => submitted.has(m.id)).length,
+    isFinal,
+    submittedCount,
     activeCount: active.length,
+    members: active.map((m: any) => ({ name: m.name as string, submitted: submitted.has(m.id) })),
     notSubmitted: active.filter((m: any) => !submitted.has(m.id)).map((m: any) => m.name as string),
     preliminary: round.status === 'open',
   }
@@ -87,14 +99,14 @@ const csvCell = (v: unknown) => '"' + String(v ?? '').replace(/"/g, '""') + '"'
 
 /** CSV для Excel и Google Таблиц: UTF-8 с BOM, разделитель «;». */
 export function resultsCsv(r: Awaited<ReturnType<typeof roundResults>>) {
-  const head = ['Номинация', '№', 'Проект', 'Авторы', 'Компания / вуз', 'Голосов', 'Проголосовали', 'Кто выбрал', 'Не отправлено', 'Комментарии', 'Конфликт интересов', 'Финалист']
+  const head = ['Номинация', '№', 'Проект', 'Авторы', 'Компания / вуз', 'Голосов', 'Проголосовали', 'Кто выбрал', 'Не отправлено', 'Комментарии', 'Конфликт интересов', 'Проходит дальше']
   const lines = [head.map(csvCell).join(';')]
   for (const n of r.noms)
     for (const x of n.rows)
       lines.push(
         [
           n.title, x.card.num, x.card.title, x.card.authors, x.card.org, x.votes, r.submittedCount, x.voters.join(', '), x.partial.join(', '),
-          x.comments.map((c) => `${c.who}: ${c.text}`).join(' | '), x.conflicts.join(', '), x.finalist ? 'да' : '',
+          x.comments.map((c) => `${c.who}: ${c.text}`).join(' | '), x.conflicts.join(', '), x.pass ? 'да' : '',
         ].map(csvCell).join(';'),
       )
   return '﻿' + lines.join('\r\n')

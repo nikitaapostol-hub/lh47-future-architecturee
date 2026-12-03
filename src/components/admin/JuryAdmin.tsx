@@ -4,7 +4,7 @@
    MemberActions — кнопки в карточке члена жюри;
    RoundLinks — ссылки на итоги и показ в карточке раунда;
    NavLink — пункт «Итоги голосования» в меню;
-   FinalistButton, SheetsButton, RemindButton — на странице итогов. */
+   LaunchFinal, FinishVoting — на странице итогов. */
 import { useDocumentInfo, useFormFields } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -21,8 +21,8 @@ const btn = {
   cursor: 'pointer',
 }
 
-async function call(url: string, method = 'POST') {
-  const r = await fetch(url, { method, credentials: 'include' })
+async function call(url: string, method = 'POST', body?: object) {
+  const r = await fetch(url, { method, credentials: 'include', ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) })
   const j = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(j?.error || String(r.status))
   return j
@@ -126,6 +126,9 @@ export function CreateCodes() {
           Тестовый — не учитывается в итогах
         </label>
         <span style={{ fontSize: 13, opacity: 0.7 }}>Член жюри открывает ссылку, вводит код и один раз регистрируется.</span>
+        <a href="/admin/jury-results" style={{ ...btn, marginLeft: 'auto', textDecoration: 'none' }}>
+          Итоги голосования →
+        </a>
       </div>
       {err && <p style={{ margin: 0 }}>{err}</p>}
       {codes.map((c) => (
@@ -135,26 +138,53 @@ export function CreateCodes() {
   )
 }
 
-/** На странице итогов: закрыть этап и открыть финал с отмеченными финалистами. */
-export function LaunchFinal({ round }: { round: number }) {
+/** На странице итогов этапа 1: «Перейти в финал» — финалисты по голосам, этап закрывается,
+    открывается финал, жюри получает письмо. */
+export function LaunchFinal({ round, finalists, emails }: { round: number; finalists: number; emails: number }) {
   const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
   return (
     <>
       <button
         type="button"
-        style={{ ...btn, background: 'var(--theme-text)', color: 'var(--theme-bg)', borderColor: 'var(--theme-text)' }}
+        disabled={busy}
+        style={{ ...btn, background: 'var(--theme-text)', color: 'var(--theme-bg)', borderColor: 'var(--theme-text)', fontWeight: 600 }}
         onClick={async () => {
-          if (!window.confirm('Запустить финал? Этот этап закроется, жюри увидит только отмеченных финалистов.')) return
+          if (!window.confirm(`Перейти в финал?\n\nВ финал пройдут проектов: ${finalists} (отмечены «В финал»).\nЭтап 1 закроется, письмо «Этап финала начался» уйдёт членам жюри: ${emails}.`)) return
+          setBusy(true)
           const r = await fetch('/api/jury-admin/final', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ round }) })
           const j = await r.json().catch(() => ({}))
           if (r.ok) window.location.href = `/admin/jury-results?round=${j.id}`
-          else setMsg(j.error || 'Ошибка')
+          else {
+            setMsg(j.error || 'Ошибка')
+            setBusy(false)
+          }
         }}
       >
-        Запустить финал
+        {busy ? 'Перехожу в финал…' : 'Перейти в финал'}
       </button>
       {msg && <span style={{ fontSize: 13 }}>{msg}</span>}
     </>
+  )
+}
+
+/** На странице итогов финала: «Завершить голосование». */
+export function FinishVoting({ round }: { round: number }) {
+  const [busy, setBusy] = useState(false)
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      style={{ ...btn, background: 'var(--theme-text)', color: 'var(--theme-bg)', borderColor: 'var(--theme-text)', fontWeight: 600 }}
+      onClick={async () => {
+        if (!window.confirm('Завершить голосование? Жюри увидит «Голосование завершено».')) return
+        setBusy(true)
+        await call('/api/jury-admin/finish', 'POST', { round }).catch(() => null)
+        window.location.reload()
+      }}
+    >
+      Завершить голосование
+    </button>
   )
 }
 
@@ -178,125 +208,7 @@ export function NavLink() {
   )
 }
 
-export function FinalistButton({ round, application, on }: { round: number; application: number; on: boolean }) {
-  const [state, setState] = useState(on)
-  const [busy, setBusy] = useState(false)
-  return (
-    <button
-      type="button"
-      disabled={busy}
-      style={{ ...btn, whiteSpace: 'nowrap', ...(state ? { background: '#e8461e', borderColor: '#e8461e', color: '#141414' } : {}) }}
-      onClick={async () => {
-        setBusy(true)
-        const r = await fetch('/api/jury-admin/finalist', {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ round, application, on: !state }),
-        })
-        if (r.ok) setState(!state)
-        setBusy(false)
-      }}
-    >
-      {state ? 'Финалист ✓' : 'Финалист'}
-    </button>
-  )
-}
-
-export function SheetsButton({ round }: { round: number }) {
-  const [msg, setMsg] = useState('')
-  return (
-    <>
-      <button
-        type="button"
-        style={btn}
-        onClick={async () => {
-          setMsg('…')
-          const j = await call(`/api/jury-admin/sheets?round=${round}`).catch((e) => ({ ok: false, error: e.message }))
-          setMsg(j.ok ? `Добавлено строк: ${j.added ?? 0}` : 'Не выгружено: ' + (j.error || ''))
-        }}
-      >
-        Выгрузить в Google Таблицу
-      </button>
-      {msg && <span style={{ fontSize: 13 }}>{msg}</span>}
-    </>
-  )
-}
-
-export function RemindButton() {
-  const [msg, setMsg] = useState('')
-  return (
-    <>
-      <button
-        type="button"
-        style={btn}
-        onClick={async () => {
-          if (!window.confirm('Отправить письмо со ссылкой и кодом всем, кто ещё не отправил голос?')) return
-          const j = await call('/api/jury-admin/remind').catch((e) => ({ error: e.message }))
-          setMsg(j.error ? 'Ошибка: ' + j.error : `Отправлено писем: ${j.sent}`)
-        }}
-      >
-        Напомнить
-      </button>
-      {msg && <span style={{ fontSize: 13 }}>{msg}</span>}
-    </>
-  )
-}
-
-/** На странице итогов: разложить PDF и архивы заявок на картинки для жюри. Можно запускать повторно —
-    готовое пропускается, новые файлы добавляются. */
-export function PrepareFiles() {
-  const [msg, setMsg] = useState('')
-  const [busy, setBusy] = useState(false)
-  return (
-    <>
-      <button
-        type="button"
-        style={btn}
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true)
-          try {
-            const { todo } = await call('/api/jury-admin/prepare', 'GET')
-            if (!todo.length) {
-              setMsg('Все PDF и архивы уже подготовлены.')
-            } else {
-              let pages = 0
-              let failed = 0
-              for (let i = 0; i < todo.length; i++) {
-                let left = todo[i].files
-                let errors = 0
-                for (let step = 0; left > 0 && step < 50; step++) {
-                  setMsg(`Готовлю заявку ${i + 1} из ${todo.length}: ${todo[i].title} — осталось файлов: ${left}${errors ? ` (повтор ${errors})` : ''}…`)
-                  // сбой сети или сервера — пауза и ещё раз, до трёх раз подряд; потом к следующей заявке
-                  const j = await fetch('/api/jury-admin/prepare', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: todo[i].id }) })
-                    .then(async (r) => (r.ok ? r.json() : null))
-                    .catch(() => null)
-                  if (!j) {
-                    if (++errors >= 3) {
-                      failed++
-                      break
-                    }
-                    await new Promise((res) => setTimeout(res, 3000 * errors))
-                    continue
-                  }
-                  errors = 0
-                  pages += j.added || 0
-                  failed += j.failed || 0
-                  left = j.left ?? 0
-                }
-              }
-              setMsg(`Готово: заявок ${todo.length}, картинок ${pages}${failed ? `, не удалось открыть файлов: ${failed}` : ''}.`)
-            }
-          } catch (e) {
-            setMsg('Ошибка: ' + (e as Error).message)
-          }
-          setBusy(false)
-        }}
-      >
-        Подготовить PDF и архивы для жюри
-      </button>
-      {msg && <span style={{ fontSize: 13 }}>{msg}</span>}
-    </>
-  )
+/** Колонка «Имя и фамилия» в списке: прочерк, пока член жюри не зарегистрировался. */
+export function NameCell({ cellData }: { cellData?: string | null }) {
+  return <span style={{ opacity: cellData ? 1 : 0.5 }}>{cellData || '—'}</span>
 }

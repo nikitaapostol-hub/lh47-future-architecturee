@@ -1,4 +1,5 @@
-/* Голосование жюри — письма: подтверждение сохранённых ответов и напоминание (адрес страницы и код).
+/* Голосование жюри — письма: подтверждение сохранённых ответов, напоминание (адрес страницы и код)
+   и «Этап финала начался».
    Только тем, кто указал email при регистрации. Оформление — общий шаблон писем сайта. */
 import type { Payload } from 'payload'
 import { autoreplyHtml, sendSafe } from '@/lib/mail'
@@ -24,4 +25,12 @@ export async function sendConfirmation(payload: Payload, member: Member, lang: J
   })
   const text = [t.thanks, ...blocks].join('\n\n')
   await sendSafe(payload, { to: member.email, subject: t.title, html: autoreplyHtml({ lang, section: 'award', kicker: t.title, text }), text, replyTo: 'info@future-arch.md' })
+}
+
+/** «Этап финала начался. Проголосуйте.» + ссылка на страницу жюри (вход уже сохранён в браузере). */
+export async function sendFinalStarted(payload: Payload, m: { email: string; lang?: string | null }) {
+  const lang = langOf(m.lang)
+  const t = DICTS[lang]
+  const text = `${t.finalStarted}\n\n${site()}/jury`
+  await sendSafe(payload, { to: m.email, subject: `${t.final} · ${t.title}`, html: autoreplyHtml({ lang, section: 'award', kicker: t.title, text }), text, replyTo: 'info@future-arch.md' })
 }

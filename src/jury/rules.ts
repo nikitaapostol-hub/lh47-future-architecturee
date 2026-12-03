@@ -71,6 +71,15 @@ const isPhone = (m: string) => {
   if (/^\s*\d{4}\s*[-–]\s*\d{4}\s*$/.test(m)) return false // годы «2019-2023»
   return /^\s*\+/.test(m) || dg.startsWith('0') || dg.startsWith('373') || dg.length >= 10
 }
+/** Название проекта без ссылок: «… ( în detalii pe Behance - https://… )» → «…». */
+export function cleanTitle(v: unknown) {
+  return String(v || '')
+    .replace(/\s*[(\[][^)\]]*(https?:\/\/|www\.)[^)\]]*[)\]]/gi, '')
+    .replace(/(https?:\/\/|www\.)\S+/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export function cleanDesc(v: unknown) {
   return String(v || '')
     .replace(URL_RE, ' ')
