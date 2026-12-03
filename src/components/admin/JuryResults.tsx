@@ -102,7 +102,6 @@ export async function JuryResultsView({ initPageResult, params, searchParams }: 
       </div>
 
       {r.noms.map((n) => {
-        const conflicts = n.rows.some((x) => x.conflicts.length)
         const rule = n.single
           ? `1 проект · член жюри отвечает «Допущен к награде» или «Не допущен»${final ? '' : ' · в финал, если «Допущен» у большинства'}`
           : final
@@ -125,7 +124,6 @@ export async function JuryResultsView({ initPageResult, params, searchParams }: 
                     <th style={th}>{n.single ? '«Допущен»' : 'Голосов'}</th>
                     <th style={th}>Кто выбрал</th>
                     <th style={th}>Комментарии</th>
-                    {conflicts && <th style={th}>Знаком с автором</th>}
                     <th style={th}></th>
                   </tr>
                 </thead>
@@ -161,7 +159,6 @@ export async function JuryResultsView({ initPageResult, params, searchParams }: 
                           </div>
                         ))}
                       </td>
-                      {conflicts && <td style={td}>{x.conflicts.join(', ')}</td>}
                       <td style={{ ...td, textAlign: 'right' }}>
                         {voted && x.pass && <span style={badge}>{final ? (n.single ? 'Допущен' : 'Больше всего голосов') : 'В финал'}</span>}
                       </td>
