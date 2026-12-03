@@ -5,8 +5,9 @@
    RoundLinks — ссылки на итоги и показ в карточке раунда;
    NavLink — пункт «Итоги голосования» в меню;
    FinalistButton, SheetsButton, RemindButton — на странице итогов. */
-import { useDocumentInfo } from '@payloadcms/ui'
-import { useState } from 'react'
+import { useDocumentInfo, useFormFields } from '@payloadcms/ui'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 const box = { display: 'flex', flexWrap: 'wrap' as const, gap: 8, alignItems: 'center', margin: '0 0 24px' }
 const btn = {
@@ -19,7 +20,6 @@ const btn = {
   fontSize: 14,
   cursor: 'pointer',
 }
-const code = { fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 13, padding: 10, background: 'var(--theme-elevation-50)', borderRadius: 4, wordBreak: 'break-all' as const, margin: '0 0 24px' }
 
 async function call(url: string, method = 'POST') {
   const r = await fetch(url, { method, credentials: 'include' })
@@ -28,78 +28,109 @@ async function call(url: string, method = 'POST') {
   return j
 }
 
-export function MemberActions() {
-  const { id } = useDocumentInfo()
-  const [msg, setMsg] = useState('')
-  const [busy, setBusy] = useState(false)
-  if (!id) return null
+/** Код, ссылка (код уже подставлен в поле входа) и кнопка «Скопировать» — для отправки члену жюри. */
+function CodeShare({ c }: { c: string }) {
+  const [done, setDone] = useState(false)
+  const [origin, setOrigin] = useState('')
+  useEffect(() => setOrigin(window.location.origin), [])
+  const linkFor = (v: string) => `${origin}/jury?code=${v}`
+  if (!c) return null
   return (
-    <div style={box}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', padding: '10px 12px', background: 'var(--theme-elevation-50)', borderRadius: 4 }}>
+      <b style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 18, letterSpacing: '.06em' }}>{c}</b>
+      <span style={{ fontSize: 13, opacity: 0.7, wordBreak: 'break-all', flex: '1 1 240px' }}>{linkFor(c)}</span>
       <button
         type="button"
         style={btn}
-        disabled={busy}
         onClick={async () => {
-          if (!window.confirm('Выпустить новый код? Старый перестанет работать, имя и ответы сохранятся.')) return
-          setBusy(true)
-          try {
-            const j = await call(`/api/jury-admin/rotate/${id}`)
-            setMsg('Новый код: ' + j.code + ' — обновите страницу, чтобы увидеть его в поле «Код».')
-          } catch (e) {
-            setMsg('Ошибка: ' + (e as Error).message)
-          }
-          setBusy(false)
+          await navigator.clipboard.writeText(`${linkFor(c)}\nКод: ${c}`)
+          setDone(true)
+          setTimeout(() => setDone(false), 2000)
         }}
       >
-        Выпустить новый код
+        {done ? 'Скопировано' : 'Скопировать ссылку и код'}
       </button>
-      {msg && <span style={{ fontSize: 14 }}>{msg}</span>}
     </div>
   )
 }
 
-/** Над списком членов жюри: создать N кодов. */
-export function CreateCodes() {
-  const [n, setN] = useState(10)
-  const [codes, setCodes] = useState<string[]>([])
-  const [busy, setBusy] = useState(false)
+export function MemberActions() {
+  const { id } = useDocumentInfo()
+  const shown = useFormFields(([f]) => (f.codeShown?.value as string) || '')
+  const [fresh, setFresh] = useState('')
   const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  if (!id) return null
   return (
-    <div style={{ margin: '8px 0 24px', padding: 16, border: '1px solid var(--theme-elevation-150)', borderRadius: 4 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        <span>Создать коды:</span>
-        <input type="number" min={1} max={50} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ width: 80, padding: '8px 10px', border: '1px solid var(--theme-elevation-250)', borderRadius: 4, background: 'var(--theme-elevation-0)', color: 'var(--theme-text)' }} />
+    <div style={{ display: 'grid', gap: 8, margin: '0 0 24px' }}>
+      <CodeShare c={fresh || shown} />
+      <div style={box}>
         <button
           type="button"
           style={btn}
           disabled={busy}
           onClick={async () => {
+            if (!window.confirm('Выпустить новый код? Старый перестанет работать, имя и ответы сохранятся.')) return
             setBusy(true)
             setErr('')
             try {
-              const r = await fetch('/api/jury-admin/codes', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ count: n }) })
-              const j = await r.json()
-              if (!r.ok) throw new Error(j?.error || String(r.status))
-              setCodes(j.codes)
+              const j = await call(`/api/jury-admin/rotate/${id}`)
+              setFresh(j.code)
             } catch (e) {
               setErr('Ошибка: ' + (e as Error).message)
             }
             setBusy(false)
           }}
         >
-          Создать
+          Выпустить новый код
         </button>
-        <span style={{ fontSize: 13, opacity: 0.7 }}>Член жюри вводит код на future-arch.md/jury и один раз регистрируется.</span>
+        {err && <span style={{ fontSize: 14 }}>{err}</span>}
       </div>
-      {err && <p style={{ margin: '10px 0 0' }}>{err}</p>}
-      {codes.length > 0 && (
-        <div style={{ ...code, margin: '12px 0 0' }}>
-          {codes.map((c) => (
-            <div key={c}>{c}</div>
-          ))}
-          <div style={{ marginTop: 8, fontFamily: 'inherit', opacity: 0.7 }}>Обновите страницу, чтобы увидеть их в списке.</div>
-        </div>
-      )}
+    </div>
+  )
+}
+
+/** Над списком членов жюри: «Создать код» → код и ссылка для отправки. */
+export function CreateCodes() {
+  const router = useRouter()
+  const [test, setTest] = useState(false)
+  const [codes, setCodes] = useState<string[]>([])
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  return (
+    <div style={{ margin: '8px 0 24px', padding: 16, border: '1px solid var(--theme-elevation-150)', borderRadius: 4, display: 'grid', gap: 12 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+        <button
+          type="button"
+          style={{ ...btn, background: 'var(--theme-text)', color: 'var(--theme-bg)', borderColor: 'var(--theme-text)', fontWeight: 600 }}
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true)
+            setErr('')
+            try {
+              const r = await fetch('/api/jury-admin/codes', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ count: 1, test }) })
+              const j = await r.json()
+              if (!r.ok) throw new Error(j?.error || String(r.status))
+              setCodes((v) => [...j.codes, ...v])
+              router.refresh()
+            } catch (e) {
+              setErr('Ошибка: ' + (e as Error).message)
+            }
+            setBusy(false)
+          }}
+        >
+          {busy ? 'Создаю…' : 'Создать код'}
+        </button>
+        <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 14, cursor: 'pointer' }}>
+          <input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} />
+          Тестовый — не учитывается в итогах
+        </label>
+        <span style={{ fontSize: 13, opacity: 0.7 }}>Член жюри открывает ссылку, вводит код и один раз регистрируется.</span>
+      </div>
+      {err && <p style={{ margin: 0 }}>{err}</p>}
+      {codes.map((c) => (
+        <CodeShare key={c} c={c} />
+      ))}
     </div>
   )
 }

@@ -12,7 +12,7 @@ const langOf = (v: unknown) => (['ru', 'ro', 'en'].includes(String(v)) ? v : 'ru
 export async function sendReminder(payload: Payload, m: { email: string; lang?: string | null }, code: string) {
   const lang = langOf(m.lang)
   const t = DICTS[lang]
-  const text = `${site()}/jury\n${showCode(code)}`
+  const text = `${site()}/jury?code=${showCode(code)}\n${showCode(code)}`
   await sendSafe(payload, { to: m.email, subject: t.title, html: autoreplyHtml({ lang, section: 'award', kicker: t.title, text }), text, replyTo: 'info@future-arch.md' })
 }
 

@@ -199,22 +199,26 @@ h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
 .j-toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 4px; font-size: 14px; z-index: 70; max-width: calc(100vw - 32px); }
 
 /* показ финалистов */
-.j-show { position: fixed; inset: 0; background: #111; color: #f3f3f1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.j-show-top { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #2a2a2a; overflow-x: auto; }
-.j-show-top button { flex: none; background: none; border: 1px solid #333; color: #9a9a96; min-height: 40px; padding: 0 12px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+.j-show { position: fixed; inset: 0; background: #111; color: #f3f3f1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+.j-show-top { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #2a2a2a; overflow-x: auto; scrollbar-width: none; }
+.j-show-top button { flex: none; background: none; border: 1px solid #333; color: #9a9a96; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 13px; cursor: pointer; }
 .j-show-top button[aria-pressed='true'] { background: #f3f3f1; color: #111; border-color: #f3f3f1; }
-.j-show-main { display: grid; gap: 20px; padding: 20px; min-height: 0; }
-@media (min-width: 1000px) { .j-show-main { grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); align-items: center; padding: 28px 40px; } }
-.j-show-img { min-height: 0; height: 100%; max-height: 74vh; display: grid; place-items: center; }
-.j-show-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.j-show-info { display: grid; gap: 12px; align-content: center; }
-.j-show-info h2 { font-size: clamp(26px, 3.6vw, 44px); line-height: 1.08; }
+.j-show-top .x { margin-left: auto; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #333; border-radius: 999px; color: #f3f3f1; text-decoration: none; font-size: 20px; line-height: 1; }
+.j-show-main { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 16px; padding: 16px; min-height: 0; }
+@media (min-width: 1000px) { .j-show-main { grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr); grid-template-rows: minmax(0, 1fr); gap: 40px; padding: 28px 40px; } }
+.j-show-img { position: relative; min-height: 0; min-width: 0; }
+.j-show-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.j-show-img .n { position: absolute; left: 0; bottom: 0; padding: 4px 8px; background: rgba(0,0,0,.6); color: #f3f3f1; font-size: 13px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.j-show-info { display: grid; gap: 12px; align-content: center; min-width: 0; min-height: 0; overflow-y: auto; }
+.j-show-info h2 { font-size: clamp(24px, 3.2vw, 44px); line-height: 1.08; overflow-wrap: anywhere; }
 .j-show-info .meta { color: #9a9a96; }
 .j-show-votes b { color: var(--accent); font-size: 32px; margin-right: 8px; }
-.j-show-thumbs { display: flex; gap: 6px; overflow-x: auto; }
-.j-show-thumbs button { flex: none; width: 64px; height: 48px; padding: 0; border: 0; opacity: .45; background: #222; cursor: pointer; }
-.j-show-thumbs button[aria-current='true'] { opacity: 1; outline: 2px solid #f3f3f1; }
-.j-show-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.j-show-thumbs { display: flex; flex-wrap: wrap; gap: 6px; max-height: 162px; overflow-y: auto; }
+.j-show-thumbs button { flex: none; width: 64px; height: 48px; padding: 0; border: 0; opacity: .45; background: #222; cursor: pointer; border-radius: 2px; overflow: hidden; }
+.j-show-thumbs button:hover { opacity: .8; }
+.j-show-thumbs button[aria-current='true'] { opacity: 1; outline: 2px solid #f3f3f1; outline-offset: -2px; }
+.j-show-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 999px) { .j-show-thumbs { flex-wrap: nowrap; overflow-x: auto; max-height: none; } }
 .j-show-foot { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid #2a2a2a; }
 .j-show-foot button { background: none; border: 1px solid #333; color: #f3f3f1; min-height: 44px; min-width: 44px; border-radius: 4px; cursor: pointer; }
 .j-show-foot .sp { flex: 1; text-align: center; color: #9a9a96; font-size: 13px; font-variant-numeric: tabular-nums; }

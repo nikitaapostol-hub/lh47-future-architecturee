@@ -174,15 +174,39 @@ export const JuryRounds: CollectionConfig = {
    Команда создаёт коды («Создать коды» над списком), член жюри вводит код на /jury
    и один раз регистрируется: имя и фамилия, email по желанию. */
 
+/** Статус члена жюри в админке: отключён / код не использован / голосует / сохранил ответы. */
+async function statusOf(data: any, req: any): Promise<string> {
+  if (data.active === false) return 'Отключён'
+  if (!data.registeredAt) return 'Код не использован'
+  try {
+    const { docs: rounds } = await req.payload.find({ collection: 'jury-rounds', where: { status: { not_equals: 'draft' } }, sort: '-createdAt', limit: 1, depth: 0, overrideAccess: true, req })
+    const round: any = rounds[0]
+    if (round) {
+      const { docs: b } = await req.payload.find({ collection: 'jury-ballots', where: { and: [{ round: { equals: round.id } }, { member: { equals: data.id } }] }, limit: 1, depth: 0, overrideAccess: true, req })
+      const ballot: any = b[0]
+      if (ballot?.status === 'submitted') {
+        const d = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Chisinau', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(ballot.submittedAt))
+        return `Сохранил ответы (${d})`
+      }
+      const noms = (round.nominations || []).filter((n: any) => n.enabled !== false)
+      const { docs: marks } = await req.payload.find({ collection: 'jury-marks', where: { and: [{ round: { equals: round.id } }, { member: { equals: data.id } }, { kind: { equals: 'pick' } }] }, limit: 1000, depth: 0, overrideAccess: true, req, select: { nominationKey: true } })
+      const ab: string[] = Array.isArray(ballot?.abstained) ? ballot.abstained : []
+      const done = noms.filter((n: any) => ab.includes(n.key) || (marks as any[]).some((m) => m.nominationKey === n.key)).length
+      if (done) return `Голосует (${done}/${noms.length})`
+    }
+  } catch {}
+  return 'Зарегистрирован'
+}
+
 export const JuryMembers: CollectionConfig = {
   slug: 'jury-members',
   labels: { singular: 'Член жюри', plural: 'Члены жюри и коды' },
   admin: {
     group: GROUP,
     useAsTitle: 'name',
-    defaultColumns: ['codeShown', 'name', 'email', 'juryStatus', 'lastSeenAt'],
+    defaultColumns: ['codeShown', 'name', 'juryStatus', 'lastSeenAt'],
     hideAPIURL: true,
-    components: { beforeList: ['/components/admin/JuryAdmin#CreateCodes'] },
+    components: { beforeListTable: ['/components/admin/JuryAdmin#CreateCodes'] },
   },
   access: teamAccess,
   defaultSort: 'createdAt',
@@ -224,6 +248,7 @@ export const JuryMembers: CollectionConfig = {
     },
     { name: 'note', type: 'textarea', label: 'Заметка' },
     { name: 'active', type: 'checkbox', label: 'Активен', defaultValue: true, admin: { position: 'sidebar', description: 'Снимите, чтобы код перестал работать.' } },
+    { name: 'test', type: 'checkbox', label: 'Тестовый', defaultValue: false, admin: { position: 'sidebar', description: 'Ответы этого кода не учитываются в итогах.' } },
     {
       name: 'juryStatus',
       type: 'text',
@@ -234,26 +259,8 @@ export const JuryMembers: CollectionConfig = {
         afterRead: [
           async ({ data, req }) => {
             if (!data?.id) return ''
-            if (data.active === false) return 'Отключён'
-            if (!data.registeredAt) return 'Код не использован'
-            try {
-              const { docs: rounds } = await req.payload.find({ collection: 'jury-rounds', where: { status: { not_equals: 'draft' } }, sort: '-createdAt', limit: 1, depth: 0, overrideAccess: true, req })
-              const round: any = rounds[0]
-              if (round) {
-                const { docs: b } = await req.payload.find({ collection: 'jury-ballots', where: { and: [{ round: { equals: round.id } }, { member: { equals: data.id } }] }, limit: 1, depth: 0, overrideAccess: true, req })
-                const ballot: any = b[0]
-                if (ballot?.status === 'submitted') {
-                  const d = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Chisinau', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(ballot.submittedAt))
-                  return `Сохранил ответы (${d})`
-                }
-                const noms = (round.nominations || []).filter((n: any) => n.enabled !== false)
-                const { docs: marks } = await req.payload.find({ collection: 'jury-marks', where: { and: [{ round: { equals: round.id } }, { member: { equals: data.id } }, { kind: { equals: 'pick' } }] }, limit: 1000, depth: 0, overrideAccess: true, req, select: { nominationKey: true } })
-                const ab: string[] = Array.isArray(ballot?.abstained) ? ballot.abstained : []
-                const done = noms.filter((n: any) => ab.includes(n.key) || (marks as any[]).some((m) => m.nominationKey === n.key)).length
-                if (done) return `Голосует (${done}/${noms.length})`
-              }
-            } catch {}
-            return 'Зарегистрирован'
+            const st = await statusOf(data, req)
+            return data.test ? `Тест · ${st}` : st
           },
         ],
       },

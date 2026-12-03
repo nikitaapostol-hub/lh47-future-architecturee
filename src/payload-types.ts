@@ -348,6 +348,10 @@ export interface JuryMember {
    * Снимите, чтобы код перестал работать.
    */
   active?: boolean | null;
+  /**
+   * Ответы этого кода не учитываются в итогах.
+   */
+  test?: boolean | null;
   juryStatus?: string | null;
   registeredAt?: string | null;
   lastSeenAt?: string | null;
@@ -695,6 +699,7 @@ export interface JuryMembersSelect<T extends boolean = true> {
   lang?: T;
   note?: T;
   active?: T;
+  test?: T;
   juryStatus?: T;
   registeredAt?: T;
   lastSeenAt?: T;

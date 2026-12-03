@@ -122,10 +122,10 @@ export function Header({ lang, home = '/jury', langs = true }: { lang: JLang; ho
 
 /* ——— 1. Вход по коду ——— */
 
-export function CodeLogin({ lang }: { lang: JLang }) {
+export function CodeLogin({ lang, initial = '' }: { lang: JLang; initial?: string }) {
   const t = DICTS[lang]
   const router = useRouter()
-  const [code, setCode] = useState('')
+  const [code, setCode] = useState(initial ? initial.slice(0, 4) + '-' + initial.slice(4) : '')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const fmt = (v: string) => {
@@ -138,7 +138,8 @@ export function CodeLogin({ lang }: { lang: JLang }) {
     const r = await api('/api/jury/login', 'POST', { code })
     setBusy(false)
     if (r.ok) {
-      router.refresh()
+      if (window.location.search) router.replace('/jury')
+      else router.refresh()
       return
     }
     setErr(r.status === 401 ? t.codeWrong(r.data.left ?? 0) : t.locked)
@@ -867,7 +868,7 @@ export function Nomination({ lang, d }: { lang: JLang; d: NomData }) {
 
 type ShowNom = { title: string; total: number; items: { card: CardT; votes: number; images: string[] }[] }
 
-export function Show({ noms }: { noms: ShowNom[] }) {
+export function Show({ noms, back }: { noms: ShowNom[]; back: string }) {
   const [n, setN] = useState(0)
   const [f, setF] = useState(0)
   const [i, setI] = useState(0)
@@ -919,13 +920,21 @@ export function Show({ noms }: { noms: ShowNom[] }) {
             {x.title}
           </button>
         ))}
+        <a className="x" href={back} aria-label="×">
+          ×
+        </a>
       </div>
       <div className="j-show-main">
         <div className="j-show-img">
           {imgs[i] ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={img(imgs[i], 1600)} alt={item.card.title} />
+            <img key={imgs[i]} src={img(imgs[i], 1600)} alt={item.card.title} />
           ) : null}
+          {imgs.length > 1 && (
+            <span className="n">
+              {i + 1} / {imgs.length}
+            </span>
+          )}
         </div>
         <div className="j-show-info">
           <span className="meta">
@@ -937,9 +946,11 @@ export function Show({ noms }: { noms: ShowNom[] }) {
             № {item.card.num}
             {metaLine(item.card) ? ' · ' + metaLine(item.card) : ''}
           </p>
-          <p className="j-show-votes">
-            <b>{item.votes}</b>/ {cur.total}
-          </p>
+          {cur.total > 0 && (
+            <p className="j-show-votes">
+              <b>{item.votes}</b>/ {cur.total}
+            </p>
+          )}
           {imgs.length > 1 && (
             <div className="j-show-thumbs">
               {imgs.map((id, k) => (

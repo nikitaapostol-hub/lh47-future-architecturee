@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   const rows = (
     await (payload.db as any).pool.query(
       `SELECT m.id, m.email, m.lang, m.code_sealed FROM jury_members m
-       WHERE m.active IS NOT FALSE AND m.registered_at IS NOT NULL AND m.email IS NOT NULL AND m.email <> ''
+       WHERE m.active IS NOT FALSE AND m.test IS NOT TRUE AND m.registered_at IS NOT NULL AND m.email IS NOT NULL AND m.email <> ''
        AND NOT EXISTS (SELECT 1 FROM jury_ballots b WHERE b.member_id = m.id AND b.round_id = $1 AND b.status = 'submitted')`,
       [round.id],
     )

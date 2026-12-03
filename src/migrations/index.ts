@@ -31,6 +31,7 @@ import * as migration_20261202_110000_speakers_solomon_bivol from './20261202_11
 import * as migration_20261202_120000_speakers_solomon_company from './20261202_120000_speakers_solomon_company';
 import * as migration_20261202_150000_jury_voting from './20261202_150000_jury_voting';
 import * as migration_20261202_190000_jury_derived from './20261202_190000_jury_derived';
+import * as migration_20261203_120000_jury_test from './20261203_120000_jury_test';
 
 export const migrations = [
   {
@@ -197,5 +198,10 @@ export const migrations = [
     up: migration_20261202_190000_jury_derived.up,
     down: migration_20261202_190000_jury_derived.down,
     name: '20261202_190000_jury_derived',
+  },
+  {
+    up: migration_20261203_120000_jury_test.up,
+    down: migration_20261203_120000_jury_test.down,
+    name: '20261203_120000_jury_test',
   },
 ];
