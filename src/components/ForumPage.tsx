@@ -300,7 +300,7 @@ export default function ForumPage({ t, lang, forumDate, countdownVisible = true,
     [t.fTopic3Tag, t.fTopic3, t.fTopic3Text],
     [t.fTopic4Tag, t.fTopic4, t.fTopic4Text],
   ]
-  const program = [t.fProg1, t.fProg2, t.fProg3, t.fProg4, t.fProg5, t.fProg6, t.fProg7]
+  const program = [t.fProg1, t.fProg2, t.fProg3, t.fProg4, t.fProg5]
   const cards = speakerCards(speakers, lang)
 
   const fields = partner

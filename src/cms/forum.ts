@@ -85,8 +85,6 @@ export const FORUM: PageContent = {
           { title: 'fProg3' },
           { title: 'fProg4' },
           { title: 'fProg5' },
-          { title: 'fProg6' },
-          { title: 'fProg7' },
         ]),
       ],
     },
