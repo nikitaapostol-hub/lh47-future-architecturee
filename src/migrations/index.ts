@@ -33,6 +33,7 @@ import * as migration_20261202_150000_jury_voting from './20261202_150000_jury_v
 import * as migration_20261202_190000_jury_derived from './20261202_190000_jury_derived';
 import * as migration_20261203_120000_jury_test from './20261203_120000_jury_test';
 import * as migration_20261204_100000_forum_program from './20261204_100000_forum_program';
+import * as migration_20261204_160000_deadline_dec7 from './20261204_160000_deadline_dec7';
 
 export const migrations = [
   {
@@ -209,5 +210,10 @@ export const migrations = [
     up: migration_20261204_100000_forum_program.up,
     down: migration_20261204_100000_forum_program.down,
     name: '20261204_100000_forum_program',
+  },
+  {
+    up: migration_20261204_160000_deadline_dec7.up,
+    down: migration_20261204_160000_deadline_dec7.down,
+    name: '20261204_160000_deadline_dec7',
   },
 ];
