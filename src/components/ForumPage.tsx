@@ -499,13 +499,14 @@ export default function ForumPage({ t, lang, forumDate, countdownVisible = true,
                   <img src="/img/fo-program-photo.jpg" alt={t.fProgramAlt} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 70%', display: 'block' }} />
                 </div>
               </div>
-              <div ref={progRef} style={{ position: 'relative', borderTop: '2px solid #000' }}>
-                <span aria-hidden="true" style={{ position: 'absolute', left: '6px', top: '36px', bottom: '36px', width: '2px', background: '#D9D9D6' }} />
-                <span aria-hidden="true" style={{ position: 'absolute', left: '6px', top: '36px', width: '2px', height: 'calc((100% - 72px) * ' + prog.toFixed(3) + ')', maxHeight: 'calc(100% - 72px)', background: '#E8461E', transition: 'height 200ms linear' }} />
+              <div ref={progRef} style={{ position: 'relative', alignSelf: 'stretch', display: 'flex', flexDirection: 'column', borderTop: '2px solid #000' }}>
+                {/* пункты делят высоту колонки поровну: линия идёт от центра первого до центра последнего */}
+                <span aria-hidden="true" style={{ position: 'absolute', left: '6px', top: 'calc(100% / ' + 2 * program.length + ')', bottom: 'calc(100% / ' + 2 * program.length + ')', width: '2px', background: '#D9D9D6' }} />
+                <span aria-hidden="true" style={{ position: 'absolute', left: '6px', top: 'calc(100% / ' + 2 * program.length + ')', width: '2px', height: 'calc((100% - 100% / ' + program.length + ') * ' + prog.toFixed(3) + ')', background: '#E8461E', transition: 'height 200ms linear' }} />
                 {program.map((title, i) => {
                   const on = (i + 0.5) / program.length <= prog
                   return (
-                    <div key={i} style={{ position: 'relative', display: 'flex', alignItems: 'center', padding: '24px 0 24px 44px', borderBottom: '1px solid #D9D9D6' }}>
+                    <div key={i} style={{ position: 'relative', flex: '1 1 0', display: 'flex', alignItems: 'center', padding: '24px 0 24px 44px', borderBottom: '1px solid #D9D9D6' }}>
                       <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: '50%', width: '14px', height: '14px', marginTop: '-7px', background: on ? '#E8461E' : '#fff', border: '2px solid ' + (on ? '#E8461E' : '#C9C9C5'), transition: 'background 300ms,border-color 300ms' }} />
                       <h3 style={{ fontFamily: W, fontWeight: 700, fontSize: 'clamp(19px,1.7vw,26px)', lineHeight: 1.2, letterSpacing: '-.01em', color: on ? '#000' : '#8A8A86', transition: 'color 300ms' }}>{title}</h3>
                     </div>
