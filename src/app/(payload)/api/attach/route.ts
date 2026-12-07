@@ -1,7 +1,7 @@
 /* Файлы заявок (премия и студенческий конкурс) — приватное хранилище Vercel Blob.
 
    POST — выдаёт браузеру одноразовый токен: файл идёт из браузера прямо в хранилище,
-          минуя функцию сайта, поэтому проходят файлы до 20 МБ (через функцию Vercel
+          минуя функцию сайта, поэтому проходят файлы до 100 МБ (большие — частями) (через функцию Vercel
           пропускает максимум 4,5 МБ).
    GET  ?p=<путь> — отдаёт файл, но только тому, кто вошёл в админку. Ссылки такого
           вида лежат в заявке и в письме команде.
@@ -14,13 +14,14 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { NextResponse } from 'next/server'
 
-const MAX_BYTES = 20 * 1024 * 1024
+const MAX_BYTES = 100 * 1024 * 1024
 const PREFIX = 'applications/'
 
 const TYPES = [
   'application/pdf',
   'image/jpeg',
   'image/png',
+  'image/webp',
   'application/zip',
   'application/x-zip-compressed',
   'multipart/x-zip',

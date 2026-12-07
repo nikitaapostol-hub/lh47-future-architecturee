@@ -2,7 +2,7 @@
    Только для вошедших в админку. */
 import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
-import { activeRound, nominationTitles, payloadP, titleOf, toProject } from '@/jury/server'
+import { activeRound, nominationTitles, payloadP, roundApps, titleOf, toProject } from '@/jury/server'
 import { nomKeyOfApp } from '@/jury/rules'
 import { Header, ProjectDetails } from '@/jury/ui/client'
 
@@ -18,7 +18,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!d) notFound()
   const round = (await activeRound(payload)) || { showAuthors: true, numbers: {} }
   const titles = await nominationTitles(payload)
-  const project = toProject(round, [d], d)
+  // номер как у жюри: по списку номинации этапа (если заявка в него входит)
+  const list = ((await activeRound(payload)) ? (await roundApps(payload, round)).get(nomKeyOfApp(d)) : null) || [d]
+  const project = toProject(round, list.some((x: any) => x.id === d.id) ? list : [d], list.find((x: any) => x.id === d.id) || d)
   return (
     <>
       <Header lang={lang} home="#" langs={false} />

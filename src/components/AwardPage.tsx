@@ -30,8 +30,8 @@ const FIELD: S = { display: 'block', width: '100%', marginTop: '4px', height: '4
 const SFIELD: S = { display: 'block', width: '100%', marginTop: '4px', height: '42px', padding: 0, background: 'transparent', border: 0, borderBottom: '1px solid rgba(255,255,255,.5)', borderRadius: 0, fontSize: '16px', color: '#fff', outline: 'none' }
 const SUBMIT: S = { display: 'inline-flex', alignItems: 'center', gap: '14px', minHeight: '52px', padding: '0 26px', border: 0, fontFamily: W, fontWeight: 700, fontSize: '14px', transition: 'background 200ms,color 200ms' }
 
-const MAX = 20 * 1024 * 1024
-const ACCEPT = '.pdf,.jpg,.jpeg,.png,.zip'
+const MAX = 100 * 1024 * 1024
+const ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.zip'
 
 const DEFAULT_NOMS: Record<Lang, [string, string][]> = {
   ru: [
@@ -93,8 +93,12 @@ export default function AwardPage({ t, lang, deadlineDate, forumDate, nomination
   const deadline = deadlineDate || '2026-12-07T23:59:00+02:00'
   const daysLeft = Math.max(0, Math.ceil((new Date(deadline).getTime() - Date.now()) / 864e5))
 
-  const pick = (set: (f: Files) => void) => (e: ChangeEvent<HTMLInputElement>) => {
-    const list = Array.from(e.target.files || [])
+  /** Выбор файлов: новые добавляются к уже выбранным (можно выбирать в несколько заходов). */
+  const pick = (cur: Files, set: (f: Files) => void) => (e: ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files || [])
+    e.target.value = '' // тот же файл можно выбрать снова после «Убрать»
+    const seen = new Set(cur.list.map((f) => f.name + ':' + f.size))
+    const list = [...cur.list, ...picked.filter((f) => !seen.has(f.name + ':' + f.size))]
     const big = list.find((f) => f.size > MAX)
     set(big ? { list: list.filter((f) => f.size <= MAX), error: fill(t.aFileTooBig, { name: big.name }) } : { list, error: '' })
   }
@@ -119,6 +123,12 @@ export default function AwardPage({ t, lang, deadlineDate, forumDate, nomination
     { k: 'area', label: t.aArea, type: 'text', ph: t.aStudentAreaPh },
   ]
 
+  /** Текст ошибки загрузки: какой файл не загрузился и что делать (ссылка на материалы). */
+  const uploadErrorText = (err: unknown) => {
+    const name = (err as any)?.fileName
+    return name ? fill(t.aUploadFileError, { name }) : t.aUploadError
+  }
+
   const submitA = async (e: FormEvent) => {
     e.preventDefault()
     if (busyA) return
@@ -129,11 +139,11 @@ export default function AwardPage({ t, lang, deadlineDate, forumDate, nomination
     try {
       if (filesA.list.length) {
         setBusyA(t.aUploading)
-        files = await uploadFiles(filesA.list, 'award')
+        files = await uploadFiles(filesA.list, 'award', (i, n) => setBusyA(`${t.aUploading} ${i}/${n}`))
       }
-    } catch {
+    } catch (err) {
       setBusyA('')
-      setErrA(t.aUploadError)
+      setErrA(uploadErrorText(err))
       return
     }
     setBusyA(t.cSending)
@@ -159,11 +169,11 @@ export default function AwardPage({ t, lang, deadlineDate, forumDate, nomination
     try {
       if (filesS.list.length) {
         setBusyS(t.aUploading)
-        files = await uploadFiles(filesS.list, 'student')
+        files = await uploadFiles(filesS.list, 'student', (i, n) => setBusyS(`${t.aUploading} ${i}/${n}`))
       }
-    } catch {
+    } catch (err) {
       setBusyS('')
-      setErrS(t.aUploadError)
+      setErrS(uploadErrorText(err))
       return
     }
     setBusyS(t.cSending)
@@ -366,11 +376,20 @@ export default function AwardPage({ t, lang, deadlineDate, forumDate, nomination
                     <textarea name="desc" required rows={2} placeholder={t.aDescPh} value={a.desc || ''} onChange={(e) => setA((p) => ({ ...p, desc: e.target.value }))} className="fc-black" style={{ display: 'block', width: '100%', marginTop: '4px', padding: '10px 0', background: 'transparent', border: 0, borderBottom: '1px solid #BDBDB8', borderRadius: 0, fontSize: '16px', lineHeight: 1.5, outline: 'none', resize: 'vertical' }} />
                   </label>
                   <label className="am-file" style={{ position: 'relative', gridColumn: '1/-1', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', cursor: 'pointer' }}>
-                    <input type="file" multiple accept={ACCEPT} onChange={pick(setFilesA)} style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0 }} />
+                    <input type="file" multiple accept={ACCEPT} onChange={pick(filesA, setFilesA)} style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0 }} />
                     <span style={{ display: 'inline-flex', alignItems: 'center', height: '40px', padding: '0 16px', background: '#000', color: '#fff', fontFamily: W, fontWeight: 700, fontSize: '13px' }}>{t.aAttach}</span>
                     <span style={{ flex: '1 1 200px', fontSize: '14px', lineHeight: 1.4, color: filesA.error ? '#B3261E' : '#55554F' }}>
                       {filesA.error || (filesA.list.length ? filesA.list.map((f) => f.name).join(', ') : t.aFilesHint)}
                     </span>
+                  </label>
+                  {filesA.list.length > 0 && (
+                    <button type="button" onClick={() => setFilesA({ list: [], error: '' })} style={{ gridColumn: '1/-1', justifySelf: 'start', marginTop: '-8px', padding: 0, background: 'none', border: 0, color: '#55554F', fontSize: '13px', textDecoration: 'underline', cursor: 'pointer' }}>
+                      {t.aClearFiles}
+                    </button>
+                  )}
+                  <label style={{ gridColumn: '1/-1', display: 'block' }}>
+                    <span style={LBL}>{t.aLink}</span>
+                    <input name="url" type="text" inputMode="url" autoComplete="url" placeholder={t.aLinkPh} value={a.url || ''} onChange={(e) => setA((p) => ({ ...p, url: e.target.value }))} className="fc-black" style={FIELD} />
                   </label>
                   <div style={{ gridColumn: '1/-1', paddingTop: '8px' }}>
                     <button type="submit" disabled={!!busyA} className="hv-yellow" style={{ ...SUBMIT, background: '#000', color: '#fff', cursor: busyA ? 'wait' : 'pointer' }}>
@@ -417,12 +436,25 @@ export default function AwardPage({ t, lang, deadlineDate, forumDate, nomination
                       <input name={f.k} required type={f.type} placeholder={f.ph} autoComplete={f.auto} value={s[f.k] || ''} onChange={(e) => setS((p) => ({ ...p, [f.k]: e.target.value }))} className="fc-yellow ph-light" style={SFIELD} />
                     </label>
                   ))}
+                  <label style={{ gridColumn: '1/-1', display: 'block' }}>
+                    <span style={{ ...LBL, color: '#C8D6EC' }}>{t.aDesc}</span>
+                    <textarea name="desc" rows={2} placeholder={t.aDescPh} value={s.desc || ''} onChange={(e) => setS((p) => ({ ...p, desc: e.target.value }))} className="fc-yellow ph-light" style={{ display: 'block', width: '100%', marginTop: '4px', padding: '10px 0', background: 'transparent', border: 0, borderBottom: '1px solid rgba(255,255,255,.5)', borderRadius: 0, fontSize: '16px', lineHeight: 1.5, color: '#fff', outline: 'none', resize: 'vertical' }} />
+                  </label>
                   <label className="am-file" style={{ position: 'relative', gridColumn: '1/-1', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', cursor: 'pointer' }}>
-                    <input type="file" multiple accept={ACCEPT} onChange={pick(setFilesS)} style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0 }} />
+                    <input type="file" multiple accept={ACCEPT} onChange={pick(filesS, setFilesS)} style={{ position: 'absolute', width: '1px', height: '1px', opacity: 0 }} />
                     <span style={{ display: 'inline-flex', alignItems: 'center', height: '40px', padding: '0 16px', background: '#fff', color: '#000', fontFamily: W, fontWeight: 700, fontSize: '13px' }}>{t.aAttach}</span>
                     <span style={{ flex: '1 1 200px', fontSize: '14px', lineHeight: 1.4, color: filesS.error ? '#FFD9D2' : '#E3EAF5' }}>
                       {filesS.error || (filesS.list.length ? filesS.list.map((f) => f.name).join(', ') : t.aFilesHint)}
                     </span>
+                  </label>
+                  {filesS.list.length > 0 && (
+                    <button type="button" onClick={() => setFilesS({ list: [], error: '' })} style={{ gridColumn: '1/-1', justifySelf: 'start', marginTop: '-8px', padding: 0, background: 'none', border: 0, color: '#C8D6EC', fontSize: '13px', textDecoration: 'underline', cursor: 'pointer' }}>
+                      {t.aClearFiles}
+                    </button>
+                  )}
+                  <label style={{ gridColumn: '1/-1', display: 'block' }}>
+                    <span style={{ ...LBL, color: '#C8D6EC' }}>{t.aLink}</span>
+                    <input name="url" type="text" inputMode="url" autoComplete="url" placeholder={t.aLinkPh} value={s.url || ''} onChange={(e) => setS((p) => ({ ...p, url: e.target.value }))} className="fc-yellow ph-light" style={SFIELD} />
                   </label>
                   <div style={{ gridColumn: '1/-1', paddingTop: '8px' }}>
                     <button type="submit" disabled={!!busyS} className="hv-yellow" style={{ ...SUBMIT, background: '#fff', color: '#000', cursor: busyS ? 'wait' : 'pointer' }}>

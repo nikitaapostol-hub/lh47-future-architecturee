@@ -104,19 +104,26 @@ export function thanks(form: FormName, lang: Lang, nomination = '') {
 /** Загрузка файлов заявки в приватное хранилище Vercel Blob прямо из браузера.
     Возвращает строки «имя — ссылка» для поля «Файлы проекта»; ссылка открывается
     только после входа в админку. */
-export async function uploadFiles(files: File[], folder: string): Promise<string> {
+export async function uploadFiles(files: File[], folder: string, onProgress?: (i: number, n: number) => void): Promise<string> {
   if (!files.length) return ''
   const { upload } = await import('@vercel/blob/client')
   const stamp = new Date().toISOString().slice(0, 10)
   const out: string[] = []
-  for (const f of files) {
+  for (const [i, f] of files.entries()) {
+    onProgress?.(i + 1, files.length)
     const safe = f.name.replace(/[^\w.\-]+/g, '_').slice(-80) || 'file'
-    const blob = await upload(`applications/${folder}/${stamp}/${safe}`, f, {
-      access: 'private',
-      handleUploadUrl: '/api/attach',
-      contentType: f.type || undefined,
-    })
-    out.push(`${f.name} — ${window.location.origin}/api/attach?p=${encodeURIComponent(blob.pathname)}`)
+    try {
+      const blob = await upload(`applications/${folder}/${stamp}/${safe}`, f, {
+        access: 'private',
+        handleUploadUrl: '/api/attach',
+        contentType: f.type || undefined,
+        // большие файлы идут частями — так надёжнее на медленном интернете
+        multipart: f.size > 8 * 1024 * 1024,
+      })
+      out.push(`${f.name} — ${window.location.origin}/api/attach?p=${encodeURIComponent(blob.pathname)}`)
+    } catch (e) {
+      throw Object.assign(new Error((e as Error)?.message || 'upload failed'), { fileName: f.name })
+    }
   }
   return out.join('\n')
 }

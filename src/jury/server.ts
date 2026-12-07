@@ -104,9 +104,13 @@ export async function roundApps(payload: Payload, round: Round): Promise<Map<str
 
 /** Номер «№ 07»: из раунда; если заявку допустили позже открытия — по порядку подачи. */
 export function numberOf(round: Round, list: any[], d: any) {
-  const n = round?.numbers?.[d.id]
+  const nums = round?.numbers || {}
+  const n = nums[d.id]
   if (n) return String(n)
-  return String(list.indexOf(d) + 1).padStart(2, '0')
+  // заявку допустили после открытия этапа: следующий свободный номер в номинации, по порядку подачи
+  const max = Math.max(0, ...list.map((x) => Number(nums[x.id]) || 0))
+  const late = list.filter((x) => !nums[x.id])
+  return String(max + late.indexOf(d) + 1).padStart(2, '0')
 }
 
 /** Что приложено к проекту: число фото, PDF, архивов и ссылок на материалы. */

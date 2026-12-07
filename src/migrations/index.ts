@@ -34,6 +34,7 @@ import * as migration_20261202_190000_jury_derived from './20261202_190000_jury_
 import * as migration_20261203_120000_jury_test from './20261203_120000_jury_test';
 import * as migration_20261204_100000_forum_program from './20261204_100000_forum_program';
 import * as migration_20261204_160000_deadline_dec7 from './20261204_160000_deadline_dec7';
+import * as migration_20261207_120000_award_files_hint from './20261207_120000_award_files_hint';
 
 export const migrations = [
   {
@@ -215,5 +216,10 @@ export const migrations = [
     up: migration_20261204_160000_deadline_dec7.up,
     down: migration_20261204_160000_deadline_dec7.down,
     name: '20261204_160000_deadline_dec7',
+  },
+  {
+    up: migration_20261207_120000_award_files_hint.up,
+    down: migration_20261207_120000_award_files_hint.down,
+    name: '20261207_120000_award_files_hint',
   },
 ];
