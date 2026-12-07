@@ -1,5 +1,6 @@
 /* Голосование жюри — данные для экранов. Одни и те же функции используют
    страницы /jury и API /api/jury/*. */
+import { DICTS } from './texts'
 import type { Payload } from 'payload'
 import {
   activeRound, ballotOf, deadlineOf, enabledNoms, isFinal, nominationTitles, orderFor, roundApps, stateOf, titleOf, toCard, toProject,
@@ -76,8 +77,9 @@ export async function homeView(payload: Payload, member: Member, lang: JLang) {
   return {
     ...b,
     firstName: String(member.name || '').trim().split(/\s+/)[0] || '',
-    intro: String(round?.intro?.[lang] || round?.intro?.ru || '').trim(),
-    howTo: lines(round?.howTo),
+    // если команда не задала тексты в этапе — стандартное приветствие и инструкция
+    intro: String(round?.intro?.[lang] || round?.intro?.ru || '').trim() || DICTS[lang].introDefault,
+    howTo: lines(round?.howTo).length ? lines(round?.howTo) : DICTS[lang].howToDefault,
     noms: noms.map(({ idx, title, count, quota, single, picks, status }) => ({ idx, title, count, quota, single, picked: picks.length, status })),
   }
 }
