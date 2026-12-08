@@ -699,10 +699,10 @@ html[data-pre='off'] .am-pre { display: none; }
   }
 }
 /* на десктопе: генеральный — треть ширины по центру, официальный — две трети,
-   партнёры направления — по 6 в ряд на всю ширину (18 логотипов: 6 + 6 + 6) */
+   партнёры направления — по 5 в ряд на всю ширину (20 логотипов: 4 ряда по 5) */
 @media (min-width: 1100px) {
   .fa-partners__row--partners > li {
-    flex-basis: calc(100% / 6);
+    flex-basis: calc(100% / 5);
   }
   .fa-partners__row--general {
     width: calc(100% / 3);
@@ -830,8 +830,14 @@ html[data-pre='off'] .am-pre { display: none; }
 .fa-partners__divetro {
   height: clamp(24px, 2.6vw, 34px);
 }
-.fa-partners__indelit {
-  height: clamp(40px, 4.2vw, 58px);
+.fa-partners__decorpark {
+  height: clamp(64px, 6.6vw, 92px);
+}
+.fa-partners__ecofloor {
+  height: clamp(66px, 6.8vw, 96px);
+}
+.fa-partners__artgranit {
+  height: clamp(30px, 3vw, 42px);
 }
 .fa-partners__sonotiz {
   height: clamp(52px, 5.2vw, 72px);

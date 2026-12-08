@@ -92,7 +92,6 @@ const PARTNERS: Logo[] = [
   { src: P + 'rich-colors.png', alt: 'Rich Colors', href: 'https://www.richcolors.md/', cls: 'rich' },
   { src: P + 'homeitaly.png', alt: 'Home Italy Interiors', href: 'https://www.homeitaly.md/', cls: 'homeitaly' },
   { src: P + 'divetro.svg', alt: 'DiVetro', href: 'https://divetro.md/', cls: 'divetro' },
-  { src: P + 'indelit.svg', alt: 'Indelit', href: 'https://indelit.md/', cls: 'indelit' },
   { src: P + 'sonotiz.png', alt: 'Sonotiz', href: 'https://sonotiz.md/ru/', cls: 'sonotiz' },
   { src: P + 'perfectum-module.svg', alt: 'Perfectum Module', href: 'https://perfectum-module.md/', cls: 'perfectum' },
   { src: P + 'material-md.png', alt: 'Material MD', href: 'https://material.md/ru', cls: 'material' },
@@ -107,6 +106,10 @@ const PARTNERS: Logo[] = [
   { src: P + 'artizana.png', alt: 'Artizana Fashion Salon', href: 'https://artizanafashion.md/', cls: 'artizana' },
   { src: P + 'kott.png', alt: 'Kott', href: 'https://kott.md/', cls: 'kott' },
   { src: P + 'novaporta.svg', alt: 'NovaPorta', href: 'https://novaporta.md/', cls: 'novaporta' },
+  // Decor Park и Eco Floor: объёмные белые буквы на белом не читались — в нашей версии буквы тёмные
+  { src: P + 'decor-park.png', alt: 'Decor Park', href: 'https://decorpark.md/', cls: 'decorpark' },
+  { src: P + 'eco-floor.png', alt: 'Eco Floor', href: 'https://ecofloor.md/', cls: 'ecofloor' },
+  { src: P + 'art-granit.png', alt: 'Art Granit', href: 'https://artgranit.md/', cls: 'artgranit' },
 ]
 /** Отдельная нижняя строка под всеми партнёрами — без подписи и линии. */
 const EXTRA: Logo[] = [
