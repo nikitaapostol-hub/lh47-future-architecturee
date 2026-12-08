@@ -232,7 +232,7 @@ export default function AwardPage({ t, lang, deadlineDate, forumDate, nomination
                 </div>
                 <div style={{ padding: '14px 0 0 20px' }}>
                   <div style={{ fontSize: '12px', fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase', color: '#55554F' }}>{t.aWinners}</div>
-                  <div style={{ marginTop: '8px', fontFamily: W, fontWeight: 800, fontSize: 'clamp(26px,2.6vw,38px)', lineHeight: 1 }}>{dmy(forumDate, '2026-12-09T10:00:00+02:00')}</div>
+                  <div style={{ marginTop: '8px', fontFamily: W, fontWeight: 800, fontSize: 'clamp(26px,2.6vw,38px)', lineHeight: 1 }}>{dmy(forumDate, '2026-12-09T16:00:00+02:00')}</div>
                   <div style={{ marginTop: '6px', fontSize: '14px', lineHeight: 1.4, color: '#55554F' }}>{t.aWinnersText}</div>
                 </div>
               </div>

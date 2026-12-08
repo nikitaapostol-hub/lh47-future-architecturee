@@ -287,7 +287,7 @@ export default function ForumPage({ t, lang, forumDate, countdownVisible = true,
   const pickPartner = () => setTrack('partner')
   const partner = track === 'partner'
 
-  const target = new Date(forumDate || '2026-12-09T10:00:00+02:00').getTime()
+  const target = new Date(forumDate || '2026-12-09T16:00:00+02:00').getTime()
   const sec = Math.max(0, target - now) / 1000
   const countdown = [
     [Math.floor(sec / 86400), t.fDays],

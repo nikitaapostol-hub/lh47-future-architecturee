@@ -46,7 +46,7 @@ const forumSettings: Tab[] = [
             name: 'forumDate',
             type: 'date',
             label: 'Дата и время форума',
-            defaultValue: '2026-12-09T10:00:00+02:00',
+            defaultValue: '2026-12-09T16:00:00+02:00',
             admin: {
               width: '50%',
               date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy, HH:mm' },

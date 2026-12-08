@@ -95,7 +95,7 @@ export function ForumLd({
   startDate?: string
   speakers?: { name: string; role?: string }[]
 }) {
-  const start = startDate || '2026-12-09T10:00:00+02:00'
+  const start = startDate || '2026-12-09T16:00:00+02:00'
   const url = SITE + path(lang, '/forum')
   return tag({
     '@context': 'https://schema.org',
