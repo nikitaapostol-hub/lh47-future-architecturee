@@ -36,6 +36,7 @@ import * as migration_20261204_100000_forum_program from './20261204_100000_foru
 import * as migration_20261204_160000_deadline_dec7 from './20261204_160000_deadline_dec7';
 import * as migration_20261207_120000_award_files_hint from './20261207_120000_award_files_hint';
 import * as migration_20261208_160000_forum_time_16 from './20261208_160000_forum_time_16';
+import * as migration_20261214_120000_forum_recap from './20261214_120000_forum_recap';
 
 export const migrations = [
   {
@@ -227,5 +228,10 @@ export const migrations = [
     up: migration_20261208_160000_forum_time_16.up,
     down: migration_20261208_160000_forum_time_16.down,
     name: '20261208_160000_forum_time_16',
+  },
+  {
+    up: migration_20261214_120000_forum_recap.up,
+    down: migration_20261214_120000_forum_recap.down,
+    name: '20261214_120000_forum_recap',
   },
 ];

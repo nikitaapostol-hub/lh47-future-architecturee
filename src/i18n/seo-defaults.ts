@@ -27,19 +27,19 @@ export const SEO_COPY: Record<SeoPage, Record<Lang, { title: string; description
   },
   '/forum': {
     ru: {
-      title: 'Future Architecture Forum 2026 — архитектурный форум в Молдове',
+      title: 'Future Architecture Forum 2026 — итоги: спикеры и победители',
       description:
-        'Закрытая встреча тех, кто определяет будущее недвижимости Молдовы. Более 300 девелоперов, инвесторов, архитекторов и производителей. 9 декабря 2026, Range Rover Moldova. Участие по отбору.',
+        'Как прошёл Future Architecture Forum 2026 в Кишинёве: о чём говорили спикеры, кто победил в премии Future Architecture 2026, партнёры форума, фото и видео.',
     },
     ro: {
-      title: 'Future Architecture Forum 2026 — forum de arhitectură în Moldova',
+      title: 'Future Architecture Forum 2026 — rezultate și câștigători',
       description:
-        'O întâlnire închisă a celor care definesc viitorul imobiliarelor din Moldova. Peste 300 de dezvoltatori, investitori, arhitecți și producători. 9 decembrie 2026, Range Rover Moldova. Participare pe bază de selecție.',
+        'Cum a fost Future Architecture Forum 2026 la Chișinău: despre ce au vorbit speakerii, cine a câștigat premiul Future Architecture 2026, partenerii forumului, foto și video.',
     },
     en: {
-      title: 'Future Architecture Forum 2026 — architecture forum in Moldova',
+      title: 'Future Architecture Forum 2026 — recap: speakers and winners',
       description:
-        'A closed meeting of the people shaping the future of real estate in Moldova. More than 300 developers, investors, architects and manufacturers. 9 December 2026, Range Rover Moldova. Attendance by selection.',
+        'How Future Architecture Forum 2026 in Chișinău went: what the speakers talked about, the Future Architecture Award 2026 winners, forum partners, photos and videos.',
     },
   },
   '/award': {

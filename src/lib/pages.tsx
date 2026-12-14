@@ -1,7 +1,7 @@
 /* One implementation per page, rendered by each language route.
    Keeps the three language trees from drifting apart. */
 import CommunityPage from '@/components/CommunityPage'
-import ForumPage from '@/components/ForumPage'
+import ForumRecap from '@/components/ForumRecap'
 import AwardPage from '@/components/AwardPage'
 import ThanksPage from '@/components/ThanksPage'
 import { getGlobal } from '@/lib/settings'
@@ -32,7 +32,8 @@ export async function Forum({ lang }: { lang: Lang }) {
     <>
       <OrgLd lang={lang} page="/forum" />
       <ForumLd lang={lang} startDate={g.forumDate as string} speakers={speakers} />
-      <ForumPage t={t} lang={lang} forumDate={g.forumDate as string} countdownVisible={g.countdownVisible !== false} speakers={speakers} />
+      {/* после форума 9.12.2026 — итоги; анонс с регистрацией (ForumPage) вернём к форуму 2027 */}
+      <ForumRecap t={t} lang={lang} speakers={speakers} />
     </>
   )
 }

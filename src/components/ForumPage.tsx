@@ -36,7 +36,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 /** Портрет спикера. Если файл не загрузился (например, хранилище фото недоступно),
     вместо пустой рамки — синяя карточка с инициалами, как у спикера без фото. */
-function SpeakerPhoto({ s }: { s: SpeakerCard }) {
+export function SpeakerPhoto({ s }: { s: SpeakerCard }) {
   const [failed, setFailed] = useState(false)
   const show = s.img && !failed
   // ошибка могла случиться ещё до загрузки скриптов — проверяем уже загруженную картинку
@@ -216,7 +216,7 @@ function SolomonDialog({ t, open, onClose }: { t: Dict; open: boolean; onClose: 
   )
 }
 
-function ForumPartners({ t }: { t: Dict }) {
+export function ForumPartners({ t, sub }: { t: Dict; sub?: string }) {
   const [about, setAbout] = useState(false)
   return (
     <section className="fa-partners" id="partners" aria-labelledby="fa-partners-title">
@@ -224,6 +224,7 @@ function ForumPartners({ t }: { t: Dict }) {
         <h2 id="fa-partners-title" className="fa-partners__title" style={{ fontFamily: W }}>
           {t.fLogosTitle}
         </h2>
+        {sub && <p className="fa-partners__sub">{sub}</p>}
 
         <div className="fa-partners__divider">
           <span className="fa-partners__label">{GENERAL.length > 1 ? t.fLogosGenerals : t.fLogosGeneral}</span>
