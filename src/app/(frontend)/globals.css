@@ -1500,3 +1500,15 @@ button.fa-partners__tile {
     transition: none;
   }
 }
+/* аккуратные переносы: ровные строки в заголовках, без «висящих» слов в текстах */
+.fr-page h1,
+.fr-page h2,
+.fr-page h3,
+.fr-ins b {
+  text-wrap: balance;
+}
+.fr-page p,
+.fr-ins span,
+.fr-win__cap p {
+  text-wrap: pretty;
+}
