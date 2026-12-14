@@ -1604,25 +1604,16 @@ button.fa-partners__tile {
   text-transform: uppercase;
 }
 .fr-next__l1 {
-  font-size: clamp(44px, 5.4vw, 88px);
-  line-height: 0.9;
-  letter-spacing: -0.035em;
-}
-.fr-next__l2 {
-  display: flex;
-  align-items: baseline;
-  gap: 0.22em;
-  margin-top: 0.06em;
-  font-size: clamp(44px, 5.4vw, 88px);
-}
-.fr-next__in {
-  font-size: clamp(44px, 5.4vw, 88px);
-  line-height: 0.9;
-  letter-spacing: -0.035em;
+  display: block;
+  font-size: clamp(40px, 4.8vw, 76px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
 }
 .fr-next__year {
-  font-size: clamp(120px, 15.5vw, 248px);
-  line-height: 0.8;
+  display: block;
+  margin: 0.02em 0 0 -0.05em;
+  font-size: clamp(128px, 16vw, 256px);
+  line-height: 0.82;
   letter-spacing: -0.055em;
   color: #e8461e;
 }

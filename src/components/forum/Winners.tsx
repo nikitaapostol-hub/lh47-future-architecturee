@@ -60,21 +60,15 @@ export function WinnersSection({ lang, more }: { lang: Lang; more?: { href: stri
 /** Финальный блок «До встречи в 2027»: большая картинка и крупная типографика. */
 export function NextForum({ lang, href, cta, kicker, body }: { lang: Lang; href: string; cta: string; kicker?: string; body?: string }) {
   const r = RECAP[lang]
-  // «До встречи в 2027» → «До встречи» / «в» + крупно «2027»
-  const m = r.nextBig.match(/^(.*?)\s+(\S+)\s+2027$/)
-  const head = m ? m[1] : r.nextBig.replace(/\s*2027$/, '')
-  const prep = m ? m[2] : ''
+  // «До встречи в 2027» → строка «До встречи в» и под ней крупно «2027»
+  const head = r.nextBig.replace(/\s*2027$/, '')
   return (
     <section className="fr-next" aria-labelledby="fr-next">
       <img className="fr-next__img" src="/img/forum2027-next.jpg" alt={r.nextAlt} loading="lazy" />
       <div className="fr-next__body">
         <div className="fr-next__kicker">{kicker || r.nextKicker}</div>
         <h2 id="fr-next" style={{ fontFamily: W }}>
-          <span className="fr-next__l1">{head}</span>
-          <span className="fr-next__l2">
-            {prep && <span className="fr-next__in">{prep}</span>}
-            <span className="fr-next__year">2027</span>
-          </span>
+          <span className="fr-next__l1">{head}</span> <span className="fr-next__year">2027</span>
         </h2>
         <p className="fr-next__text">{body || r.nextBody}</p>
         <a href={href} className="fr-next__btn" style={{ fontFamily: W }}>
