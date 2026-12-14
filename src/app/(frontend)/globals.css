@@ -1464,6 +1464,10 @@ button.fa-partners__tile {
     flex-direction: column;
     align-self: start;
   }
+  .fr-tcard__ph .fr-tcard__img {
+    flex: none;
+    width: 100%;
+  }
   .fr-tcard__img + .fr-tcard__img {
     border-left: 0;
     border-top: 2px solid #fff;
