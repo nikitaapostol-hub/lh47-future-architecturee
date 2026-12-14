@@ -1346,12 +1346,12 @@ button.fa-partners__tile {
     grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
   }
   .fr-sp__left {
-    align-self: stretch;
+    align-self: start;
   }
-  .fr-sp__ph--two {
+  .fr-sp__ph--two:not(.fr-sp__ph--sm) {
     flex-direction: column;
   }
-  .fr-sp__ph--two .fr-sp__img {
+  .fr-sp__ph--two:not(.fr-sp__ph--sm) .fr-sp__img {
     flex: none;
     width: 100%;
   }
