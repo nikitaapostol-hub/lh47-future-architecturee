@@ -150,8 +150,44 @@ export const RECAP: Record<Lang, Record<string, string>> = {
 
 export const TALKS: Talk[] = [
   {
+    match: [/волошин|voloshin|woloshin|voloșin/i],
+    company: 'Simpals · Woloshin Banya',
+    title: {
+      ru: 'От пикселей к кирпичам: почему я инвестирую в офлайн',
+      ro: 'De la pixeli la cărămizi: de ce investesc în offline',
+      en: 'From pixels to bricks: why I invest in offline',
+    },
+    points: {
+      ru: [
+        'В IT ошибку исправляют обновлением, а в строительстве нет Ctrl+Z. Зато чем цифровее становится мир, тем ценнее реальные впечатления.',
+        'Логика IT работает и в здании: UX — это планировка, UI — дизайн интерьера, backend — инженерия, регистрация — рецепция.',
+        'Впервые публично показал новый городской проект — Woloshin Bathhouse.',
+        'С ИИ он сам быстро перебирает варианты интерьера, поэтому от архитектора ждёт не визуализаций, а решения лучше своего и профессиональной ответственности.',
+      ],
+      ro: [
+        'În IT o greșeală se corectează cu o actualizare, în construcții nu există Ctrl+Z. Dar cu cât lumea devine mai digitală, cu atât experiențele reale sunt mai valoroase.',
+        'Logica IT funcționează și în clădire: UX este planificarea, UI — designul interior, backend-ul — ingineria, înregistrarea — recepția.',
+        'A prezentat public pentru prima dată noul proiect urban — Woloshin Bathhouse.',
+        'Cu IA, el singur încearcă rapid variante de interior, așa că de la arhitect așteaptă nu vizualizări, ci o soluție mai bună decât a sa și responsabilitate profesională.',
+      ],
+      en: [
+        'In IT a mistake is fixed with an update; in construction there is no Ctrl+Z. But the more digital the world becomes, the more valuable real experiences are.',
+        'IT logic works in a building too: UX is the floor plan, UI is the interior design, the backend is the engineering, sign-up is the reception desk.',
+        'He showed his new urban project, Woloshin Bathhouse, in public for the first time.',
+        'With AI he tries interior options quickly himself, so what he expects from an architect is not renders but a better solution than his own and professional responsibility.',
+      ],
+    },
+    quote: {
+      ru: 'Я не ушёл из технологий. Я использую технологии, чтобы создавать места, где люди могут отдыхать от технологий.',
+      ro: 'Nu am plecat din tehnologii. Folosesc tehnologiile ca să creez locuri unde oamenii se pot odihni de tehnologii.',
+      en: 'I have not left technology. I use technology to create places where people can rest from technology.',
+    },
+    deck: { file: 'voloshin-ot-pikselei-k-kirpicham.pdf', mb: 7.4, lang: 'RU' },
+  },
+  {
     match: [/мырза|mîrza|mirza|myrza|mârza/i],
     company: 'LH47 ARCH',
+    deck: { file: 'myrza-rupor.pdf', mb: 1.6, lang: 'RU' },
     title: {
       ru: 'Рупор: почему сильные голоса архитекторов в Молдове звучат тихо',
       ro: 'Portavocea: de ce vocile puternice ale arhitecților din Moldova se aud încet',

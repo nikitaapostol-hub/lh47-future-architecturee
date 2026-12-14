@@ -169,7 +169,7 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
               <div style={{ paddingTop: 'clamp(48px,5vw,72px)', borderTop: '1px solid #E6E6E3' }}>
                 <SectionHead id="fr-talks" title={r.talksTitle} text={r.talksText} />
               </div>
-              <div className="am-f2" style={{ display: 'grid', gap: '24px', marginTop: 'clamp(32px,3vw,48px)' }}>
+              <div className="am-f2 fr-talks" style={{ display: 'grid', gap: '24px', marginTop: 'clamp(32px,3vw,48px)' }}>
                 {talks.map(({ talk, people }, i) => (
                   <article key={i} className="fr-talk" style={{ position: 'relative', display: 'flex', flexDirection: 'column', background: '#F3F3F1', padding: 'clamp(24px,3vw,44px)' }}>
                     <Corner color={ACC[i % ACC.length]} />
