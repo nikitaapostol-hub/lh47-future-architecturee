@@ -24,7 +24,6 @@ const H2: S = { fontFamily: W, fontWeight: 700, fontSize: 'clamp(28px,3vw,44px)'
 const WRAP: S = { maxWidth: '1440px', margin: '0 auto', padding: '0 clamp(20px,4vw,64px)' }
 const SEC: S = { padding: 'clamp(56px,6vw,104px) 0' }
 const BTN: S = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '14px', minHeight: '52px', padding: '0 26px', background: '#000', color: '#fff', fontFamily: W, fontWeight: 700, fontSize: '14px', textAlign: 'center', transition: 'background 200ms,color 200ms' }
-const VIDEO_BG = ['/img/fo-photo-event.jpg', '/img/fo-photo-panel.jpg', '/img/fo-photo-group.jpg']
 const ACC = ['#E8461E', '#1A52A0', '#E5D900', '#000', '#E8461E', '#1A52A0']
 
 /** Квадратный уголок бренда в правом верхнем углу блока. */
@@ -51,15 +50,6 @@ function SectionHead({ id, label, title, text, side }: { id: string; label?: str
         {side}
       </div>
     </div>
-  )
-}
-
-function SoonBadge({ children }: { children: string }) {
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', padding: '8px 14px', background: '#E5D900', color: '#000', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' }}>
-      <span aria-hidden="true" style={{ width: '8px', height: '8px', background: '#000' }} />
-      {children}
-    </span>
   )
 }
 
@@ -257,19 +247,12 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
         {/* ——— Видео (скоро) ——— */}
         <section id="video" aria-labelledby="fr-video" style={SEC}>
           <div style={WRAP}>
-            <SectionHead id="fr-video" title={r.videoTitle} text={r.videoText} side={<SoonBadge>{r.soon}</SoonBadge>} />
-            <div className="fr-video" style={{ display: 'grid', gap: '24px', marginTop: 'clamp(32px,3vw,48px)' }}>
-              {[r.video1, r.video2, r.video3].map((title, i) => (
-                <div key={i}>
-                  <div className={'fr-vtile' + (i === 0 ? ' fr-vtile--main' : '')} style={{ position: 'relative', aspectRatio: '16/9', background: '#111', overflow: 'hidden' }}>
-                    <img src={VIDEO_BG[i]} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'grayscale(1)', opacity: 0.38 }} />
-                    <Corner color={ACC[i]} size={i === 0 ? 88 : 56} />
-                    <span className="fr-play" aria-hidden="true" />
-                    <span style={{ position: 'absolute', left: 'clamp(16px,2vw,28px)', bottom: 'clamp(16px,2vw,28px)', color: '#fff', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' }}>{r.soon}</span>
-                  </div>
-                  <h3 style={{ marginTop: '14px', fontFamily: W, fontWeight: 700, fontSize: '18px', lineHeight: 1.25 }}>{title}</h3>
-                </div>
-              ))}
+            <SectionHead id="fr-video" title={r.videoTitle} text={r.videoText} />
+            <div className="fr-vtile fr-vtile--main" style={{ position: 'relative', aspectRatio: '21/9', marginTop: 'clamp(32px,3vw,48px)', background: '#111', overflow: 'hidden' }}>
+              <img src="/img/fo-photo-event.jpg" alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'grayscale(1)', opacity: 0.38 }} />
+              <Corner color="#E8461E" size={88} />
+              <span className="fr-play" aria-hidden="true" />
+              <span style={{ position: 'absolute', left: 'clamp(16px,2vw,28px)', bottom: 'clamp(16px,2vw,28px)', color: '#fff', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' }}>{r.soon}</span>
             </div>
           </div>
         </section>
@@ -278,19 +261,7 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
         <section id="gallery" aria-labelledby="fr-gallery" style={{ ...SEC, paddingTop: 0 }}>
           <div style={WRAP}>
             <div style={{ paddingTop: 'clamp(48px,5vw,72px)', borderTop: '1px solid #E6E6E3' }}>
-              <SectionHead
-                id="fr-gallery"
-                title={r.galleryTitle}
-                text={r.galleryText}
-                side={
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '16px' }}>
-                    <SoonBadge>{r.soon}</SoonBadge>
-                    <a href={t.cInstagram} target="_blank" rel="noopener" style={{ fontFamily: W, fontWeight: 700, fontSize: '14px', borderBottom: '2px solid #E8461E', paddingBottom: '2px' }}>
-                      {r.instagram} ↗
-                    </a>
-                  </div>
-                }
-              />
+              <SectionHead id="fr-gallery" title={r.galleryTitle} text={r.galleryText} />
             </div>
             <div className="fr-gallery" aria-hidden="true">
               {Array.from({ length: 5 }).map((_, i) => (
