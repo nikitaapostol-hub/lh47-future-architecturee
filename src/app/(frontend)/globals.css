@@ -1223,6 +1223,16 @@ button.fa-partners__tile {
   grid-row: span 2;
   background: #e4e4e2;
 }
+.fr-gsoon {
+  position: absolute;
+  left: clamp(16px, 2vw, 28px);
+  bottom: clamp(12px, 1.6vw, 24px);
+  font-weight: 800;
+  font-size: clamp(32px, 4.4vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #c9c9c5;
+}
 @media (min-width: 720px) {
   .fr-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -24,6 +24,7 @@ const H2: S = { fontFamily: W, fontWeight: 700, fontSize: 'clamp(28px,3vw,44px)'
 const WRAP: S = { maxWidth: '1440px', margin: '0 auto', padding: '0 clamp(20px,4vw,64px)' }
 const SEC: S = { padding: 'clamp(56px,6vw,104px) 0' }
 const BTN: S = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '14px', minHeight: '52px', padding: '0 26px', background: '#000', color: '#fff', fontFamily: W, fontWeight: 700, fontSize: '14px', textAlign: 'center', transition: 'background 200ms,color 200ms' }
+const VIDEO_BG = ['/img/fo-photo-event.jpg', '/img/fo-photo-panel.jpg', '/img/fo-photo-group.jpg']
 const ACC = ['#E8461E', '#1A52A0', '#E5D900', '#000', '#E8461E', '#1A52A0']
 
 /** Квадратный уголок бренда в правом верхнем углу блока. */
@@ -195,7 +196,7 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
                       ))}
                     </ul>
                     {talk.quote && (
-                      <blockquote style={{ marginTop: 'auto', paddingTop: '24px' }}>
+                      <blockquote style={{ margin: 'auto 0 0', paddingTop: '28px' }}>
                         <p style={{ paddingLeft: '18px', borderLeft: '4px solid ' + ACC[i % ACC.length], fontFamily: W, fontWeight: 700, fontSize: 'clamp(17px,1.3vw,20px)', lineHeight: 1.35 }}>{talk.quote[lang]}</p>
                       </blockquote>
                     )}
@@ -247,7 +248,8 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
             <div className="fr-video" style={{ display: 'grid', gap: '24px', marginTop: 'clamp(32px,3vw,48px)' }}>
               {[r.video1, r.video2, r.video3].map((title, i) => (
                 <div key={i}>
-                  <div className={'fr-vtile' + (i === 0 ? ' fr-vtile--main' : '')} style={{ position: 'relative', aspectRatio: '16/9', background: i === 0 ? '#000' : '#1A1A1A', overflow: 'hidden' }}>
+                  <div className={'fr-vtile' + (i === 0 ? ' fr-vtile--main' : '')} style={{ position: 'relative', aspectRatio: '16/9', background: '#111', overflow: 'hidden' }}>
+                    <img src={VIDEO_BG[i]} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'grayscale(1)', opacity: 0.38 }} />
                     <Corner color={ACC[i]} size={i === 0 ? 88 : 56} />
                     <span className="fr-play" aria-hidden="true" />
                     <span style={{ position: 'absolute', left: 'clamp(16px,2vw,28px)', bottom: 'clamp(16px,2vw,28px)', color: '#fff', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' }}>{r.soon}</span>
@@ -278,9 +280,16 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
               />
             </div>
             <div className="fr-gallery" aria-hidden="true">
-              {Array.from({ length: 6 }).map((_, i) => (
+              {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className={'fr-gtile fr-gtile--' + (i + 1)}>
-                  {i === 0 && <Corner color="#E8461E" size={72} />}
+                  {i === 0 && (
+                    <>
+                      <Corner color="#E8461E" size={72} />
+                      <span className="fr-gsoon" style={{ fontFamily: W }}>
+                        {r.soon}
+                      </span>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
