@@ -1175,16 +1175,16 @@ button.fa-partners__tile {
   flex-direction: column;
   background: #fff;
 }
+/* портреты 4:5 — показываем целиком, без обрезки */
 .fr-tcard__ph {
   position: relative;
   display: flex;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
   background: #e4e4e2;
 }
 .fr-tcard__img {
   position: relative;
   flex: 1 1 0;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
 }
 .fr-tcard__img img {
@@ -1192,8 +1192,7 @@ button.fa-partners__tile {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 22%;
+  object-fit: contain;
   filter: grayscale(1);
 }
 .fr-tcard__img + .fr-tcard__img {
@@ -1454,9 +1453,28 @@ button.fa-partners__tile {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+@media (min-width: 720px) {
+  /* карточка: портрет слева, текст справа — две карточки в ряд */
+  .fr-tcard {
+    flex-basis: min(88vw, 640px);
+    display: grid;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  }
+  .fr-tcard__ph {
+    flex-direction: column;
+    align-self: start;
+  }
+  .fr-tcard__img + .fr-tcard__img {
+    border-left: 0;
+    border-top: 2px solid #fff;
+  }
+  .fr-tcard__img > span {
+    font-size: 56px;
+  }
+}
 @media (min-width: 1100px) {
   .fr-tcard {
-    flex-basis: calc((min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px) - 48px) / 3);
+    flex-basis: calc((min(100vw, 1440px) - 2 * clamp(20px, 4vw, 64px) - 24px) / 2);
   }
 }
 @media (prefers-reduced-motion: reduce) {

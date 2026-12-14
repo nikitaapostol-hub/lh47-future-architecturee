@@ -66,7 +66,6 @@ function TalkCard({ talk, people, lang, i, r }: { talk: Talk; people: SpeakerCar
             </li>
           ))}
         </ul>
-        {talk.quote && <p className="fr-tcard__q">«{talk.quote[lang]}»</p>}
         {talk.deck && (
           <a href={'/docs/forum2026/' + talk.deck.file} download className="fr-tcard__deck">
             <span aria-hidden="true">↓</span>
@@ -112,8 +111,7 @@ function Talks({ items, lang, r }: { items: { talk: Talk; people: SpeakerCard[] 
       <div style={WRAP}>
         <div className="fr-head">
           <div>
-            <div style={{ ...CAP, color: '#55554F' }}>{r.talksText}</div>
-            <h2 id="fr-talks" style={{ ...H2, marginTop: '14px' }}>
+            <h2 id="fr-talks" style={H2}>
               {r.talksTitle}
             </h2>
           </div>
@@ -224,7 +222,6 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
               <h2 id="fr-winners" style={{ fontFamily: W }}>
                 {r.winnersTitle2}
               </h2>
-              <p>{r.winnersMeta}</p>
               <a href={path(lang, '/award')} className="fr-win__more" style={{ fontFamily: W }}>
                 {r.winnersMore} <span aria-hidden="true">→</span>
               </a>
@@ -269,7 +266,7 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
         </section>
 
         {/* ——— Партнёры ——— */}
-        <ForumPartners t={t} sub={r.partnersThanks} />
+        <ForumPartners t={t} />
 
         {/* ——— Форум 2027 ——— */}
         <section className="am-split" style={{ display: 'grid', background: '#1A52A0', color: '#fff' }}>
