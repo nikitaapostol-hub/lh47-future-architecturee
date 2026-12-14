@@ -1104,14 +1104,6 @@ button.fa-partners__tile {
   line-height: 1.55;
   color: #55554f;
 }
-.fr-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 20px 40px;
-}
-
 /* — Карусель выступлений — */
 .fr-talks {
   padding: clamp(64px, 7vw, 120px) 0;
@@ -1119,11 +1111,14 @@ button.fa-partners__tile {
 }
 .fr-nav {
   display: flex;
+  justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 20px;
+  margin-top: clamp(28px, 3vw, 44px);
 }
 .fr-nav__count {
-  margin-right: 12px;
+  min-width: 64px;
+  text-align: center;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -1131,8 +1126,8 @@ button.fa-partners__tile {
   color: #55554f;
 }
 .fr-nav button {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   border: 1px solid #000;
   background: #000;
   color: #fff;
@@ -1307,6 +1302,53 @@ button.fa-partners__tile {
   background: #e8461e;
 }
 
+/* — Заголовки разделов: как у «Победителей» — по центру, крупно, капсом — */
+.fr-bh {
+  text-align: center;
+}
+.fr-bh__label {
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e8461e;
+}
+.fr-bh h2 {
+  font-weight: 800;
+  font-size: clamp(40px, 6.4vw, 104px);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+.fr-bh--dark .fr-bh__label {
+  color: #e5d900;
+}
+.fr-bh--dark h2 {
+  font-size: clamp(48px, 8vw, 128px);
+}
+.fr-page .fa-partners__title {
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(40px, 6.4vw, 104px);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+.fr-page #speakers .am-g4p,
+.fr-talks .fr-track {
+  margin-top: clamp(40px, 4vw, 64px);
+}
+.fr-soon {
+  margin-top: 20px;
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(20px, 2vw, 28px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e8461e;
+}
+
 /* — Победители: тёмный торжественный блок — */
 .fr-win {
   position: relative;
@@ -1418,34 +1460,6 @@ button.fa-partners__tile {
   font-size: 14px;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.72);
-}
-
-/* — Фото и видео: скоро — */
-.fr-media {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px 48px;
-  padding-top: clamp(24px, 3vw, 40px);
-  border-top: 2px solid #000;
-}
-.fr-media__soon {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.fr-media__soon > span {
-  width: 14px;
-  height: 14px;
-  background: #e8461e;
-}
-.fr-media__soon p {
-  font-weight: 800;
-  font-size: clamp(28px, 3vw, 44px);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: #8a8a86;
 }
 
 @media (min-width: 720px) {

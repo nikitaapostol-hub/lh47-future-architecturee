@@ -37,6 +37,18 @@ function Corner({ color, size = 64 }: { color: string; size?: number }) {
   )
 }
 
+/** Заголовок раздела в стиле блока «Победители»: по центру, крупно, капсом. */
+function BigHead({ id, title, label, dark }: { id: string; title: string; label?: string; dark?: boolean }) {
+  return (
+    <div className={'fr-bh' + (dark ? ' fr-bh--dark' : '')}>
+      {label && <div className="fr-bh__label">{label}</div>}
+      <h2 id={id} style={{ fontFamily: W }}>
+        {title}
+      </h2>
+    </div>
+  )
+}
+
 /** Карточка выступления в карусели: портрет, тема, три инсайта, презентация. */
 function TalkCard({ talk, people, lang, i, r }: { talk: Talk; people: SpeakerCard[]; lang: Lang; i: number; r: Record<string, string> }) {
   return (
@@ -109,29 +121,23 @@ function Talks({ items, lang, r }: { items: { talk: Talk; people: SpeakerCard[] 
   return (
     <section id="talks" aria-labelledby="fr-talks" className="fr-talks">
       <div style={WRAP}>
-        <div className="fr-head">
-          <div>
-            <h2 id="fr-talks" style={H2}>
-              {r.talksTitle}
-            </h2>
-          </div>
-          <div className="fr-nav">
-            <span className="fr-nav__count" aria-hidden="true">
-              {no2(Math.min(pos.at, items.length - 1))} / {String(items.length).padStart(2, '0')}
-            </span>
-            <button type="button" onClick={() => go(-1)} disabled={pos.start} aria-label={r.prev}>
-              ←
-            </button>
-            <button type="button" onClick={() => go(1)} disabled={pos.end} aria-label={r.next}>
-              →
-            </button>
-          </div>
-        </div>
+        <BigHead id="fr-talks" title={r.talksTitle} />
       </div>
       <div className="fr-track" ref={track} onScroll={sync} tabIndex={0} aria-label={r.talksTitle}>
         {items.map(({ talk, people }, i) => (
           <TalkCard key={i} talk={talk} people={people} lang={lang} i={i} r={r} />
         ))}
+      </div>
+      <div className="fr-nav">
+        <button type="button" onClick={() => go(-1)} disabled={pos.start} aria-label={r.prev}>
+          ←
+        </button>
+        <span className="fr-nav__count" aria-hidden="true">
+          {no2(Math.min(pos.at, items.length - 1))} / {String(items.length).padStart(2, '0')}
+        </span>
+        <button type="button" onClick={() => go(1)} disabled={pos.end} aria-label={r.next}>
+          →
+        </button>
       </div>
     </section>
   )
@@ -153,7 +159,7 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
   )
 
   return (
-    <div lang={lang} className="sel-orange" style={{ background: '#fff', color: '#000', overflowX: 'clip' }}>
+    <div lang={lang} className="sel-orange fr-page" style={{ background: '#fff', color: '#000', overflowX: 'clip' }}>
       <Preloader label={t.cNavForum} accent="#E8461E" />
       <Header t={t} lang={lang} page="forum" cta={r.cta} ctaHref={join} ctaMenu={r.ctaMenu} />
 
@@ -195,9 +201,7 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
         {cards.length > 0 && (
           <section id="speakers" aria-labelledby="fr-speakers" style={SEC}>
             <div style={WRAP}>
-              <h2 id="fr-speakers" style={H2}>
-                {r.speakersTitle}
-              </h2>
+              <BigHead id="fr-speakers" title={r.speakersTitle} />
               <div className="am-g4p" style={{ display: 'grid', gap: '32px 24px', marginTop: 'clamp(32px,3vw,48px)' }}>
                 {cards.map((s, i) => (
                   <div key={i} className="am-card" style={{ position: 'relative' }}>
@@ -218,10 +222,7 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
         <section id="winners" aria-labelledby="fr-winners" className="fr-win">
           <div style={{ ...WRAP, position: 'relative' }}>
             <div className="fr-win__head">
-              <div style={{ ...CAP, color: '#E5D900' }}>{r.winnersLabel}</div>
-              <h2 id="fr-winners" style={{ fontFamily: W }}>
-                {r.winnersTitle2}
-              </h2>
+              <BigHead id="fr-winners" title={r.winnersTitle2} label={r.winnersLabel} dark />
               <a href={path(lang, '/award')} className="fr-win__more" style={{ fontFamily: W }}>
                 {r.winnersMore} <span aria-hidden="true">→</span>
               </a>
@@ -253,15 +254,10 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
         {/* ——— Фото и видео: скоро ——— */}
         <section id="media" aria-labelledby="fr-media" style={SEC}>
           <div style={WRAP}>
-            <div className="fr-media">
-              <h2 id="fr-media" style={H2}>
-                {r.mediaTitle}
-              </h2>
-              <div className="fr-media__soon">
-                <span aria-hidden="true" />
-                <p style={{ fontFamily: W }}>{r.soon}</p>
-              </div>
-            </div>
+            <BigHead id="fr-media" title={r.mediaTitle} />
+            <p className="fr-soon" style={{ fontFamily: W }}>
+              {r.soon}
+            </p>
           </div>
         </section>
 

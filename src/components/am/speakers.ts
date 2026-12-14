@@ -40,6 +40,7 @@ const KNOWN: Known[] = [
   { match: /бурунчук|burunciuc/i, img: '/img/sp-burunciuc-n.jpg', crop: FULL },
   { match: /соломон|solomon/i, img: '/img/sp-solomon-n.jpg', crop: FULL },
   { match: /бивол|bivol/i, img: '/img/sp-bivol-n.jpg', crop: FULL },
+  { match: /стоянов|stoianov|stoyanov/i, img: '/img/sp-stoianov-n.jpg', crop: FULL },
 ]
 
 const DEFAULTS: Record<Lang, { name: string; role: string }[]> = {
