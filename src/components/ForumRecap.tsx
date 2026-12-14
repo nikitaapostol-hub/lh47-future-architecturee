@@ -49,95 +49,111 @@ function BigHead({ id, title, label, dark }: { id: string; title: string; label?
   )
 }
 
-/** Карточка выступления в карусели: портрет, тема, три инсайта, презентация. */
-function TalkCard({ talk, people, lang, i, r }: { talk: Talk; people: SpeakerCard[]; lang: Lang; i: number; r: Record<string, string> }) {
+/** Портрет(ы) спикера целиком, без обрезки. */
+function Portraits({ people, small }: { people: SpeakerCard[]; small?: boolean }) {
   return (
-    <article className="fr-tcard">
-      <div className="fr-tcard__ph">
-        {people.map((p, k) => (
-          <div key={k} className="fr-tcard__img">
-            {p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <span style={{ fontFamily: W }}>{p.initials}</span>}
-          </div>
-        ))}
-        <span className="fr-tcard__no" style={{ fontFamily: W }}>
-          {no2(i)}
-        </span>
-        <Corner color={ACC[i % ACC.length]} size={48} />
-      </div>
-      <div className="fr-tcard__body">
-        <div className="fr-tcard__who">
-          <b>{people.map((p) => p.name).join(', ')}</b>
-          <span>{talk.company}</span>
+    <div className={'fr-sp__ph' + (people.length > 1 ? ' fr-sp__ph--two' : '') + (small ? ' fr-sp__ph--sm' : '')}>
+      {people.map((p, k) => (
+        <div key={k} className="fr-sp__img">
+          {p.img ? <img src={p.img} alt={small ? '' : p.name} loading="lazy" /> : <span style={{ fontFamily: W }}>{p.initials}</span>}
         </div>
-        <h3 style={{ fontFamily: W }}>{talk.title[lang]}</h3>
-        <ul className="fr-ins">
-          {talk.points[lang].map((p, k) => (
-            <li key={k}>
-              <b style={{ fontFamily: W }}>{p.big}</b>
-              <span>{p.text}</span>
-            </li>
-          ))}
-        </ul>
-        {talk.deck && (
-          <a href={'/docs/forum2026/' + talk.deck.file} download className="fr-tcard__deck">
-            <span aria-hidden="true">↓</span>
-            {r.deck}
-            <small>
-              PDF · {String(talk.deck.mb).replace('.', lang === 'en' ? '.' : ',')} {r.mb}
-            </small>
-          </a>
-        )}
-      </div>
-    </article>
+      ))}
+    </div>
   )
 }
 
-/** Карусель выступлений: прокрутка с привязкой к карточкам, стрелки и счётчик. */
+/** «О чём говорили»: одно выступление крупно (портрет + тема + три инсайта),
+    ниже лента портретов для переключения. Стрелки, клавиши ← → и свайп. */
 function Talks({ items, lang, r }: { items: { talk: Talk; people: SpeakerCard[] }[]; lang: Lang; r: Record<string, string> }) {
-  const track = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState({ at: 0, start: true, end: false })
+  const [at, setAt] = useState(0)
+  const touch = useRef<number | null>(null)
+  const strip = useRef<HTMLDivElement>(null)
+  const n = items.length
+  const go = useCallback((i: number) => setAt((i + n) % n), [n])
+  const cur = items[at]
 
-  const sync = useCallback(() => {
-    const el = track.current
-    if (!el) return
-    const card = el.firstElementChild as HTMLElement | null
-    const step = card ? card.offsetWidth + 24 : 1
-    setPos({ at: Math.round(el.scrollLeft / step), start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 })
-  }, [])
-
+  // активный портрет в ленте — в зоне видимости
   useEffect(() => {
-    sync()
-    window.addEventListener('resize', sync)
-    return () => window.removeEventListener('resize', sync)
-  }, [sync])
-
-  const go = (dir: 1 | -1) => {
-    const el = track.current
-    const card = el?.firstElementChild as HTMLElement | null
-    if (!el || !card) return
-    el.scrollBy({ left: dir * (card.offsetWidth + 24), behavior: 'smooth' })
-  }
+    const el = strip.current?.children[at] as HTMLElement | undefined
+    const box = strip.current
+    if (el && box) box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.offsetWidth / 2, behavior: 'smooth' })
+  }, [at])
 
   return (
     <section id="talks" aria-labelledby="fr-talks" className="fr-talks">
       <div style={WRAP}>
         <BigHead id="fr-talks" title={r.talksTitle} />
-      </div>
-      <div className="fr-track" ref={track} onScroll={sync} tabIndex={0} aria-label={r.talksTitle}>
-        {items.map(({ talk, people }, i) => (
-          <TalkCard key={i} talk={talk} people={people} lang={lang} i={i} r={r} />
-        ))}
-      </div>
-      <div className="fr-nav">
-        <button type="button" onClick={() => go(-1)} disabled={pos.start} aria-label={r.prev}>
-          ←
-        </button>
-        <span className="fr-nav__count" aria-hidden="true">
-          {no2(Math.min(pos.at, items.length - 1))} / {String(items.length).padStart(2, '0')}
-        </span>
-        <button type="button" onClick={() => go(1)} disabled={pos.end} aria-label={r.next}>
-          →
-        </button>
+
+        <div
+          className="fr-sp"
+          tabIndex={0}
+          aria-roledescription="carousel"
+          aria-label={r.talksTitle}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight') go(at + 1)
+            if (e.key === 'ArrowLeft') go(at - 1)
+          }}
+          onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touch.current === null) return
+            const dx = e.changedTouches[0].clientX - touch.current
+            if (Math.abs(dx) > 50) go(at + (dx < 0 ? 1 : -1))
+            touch.current = null
+          }}
+        >
+          <div className="fr-sp__slide" key={at} aria-live="polite">
+            <div className="fr-sp__left">
+              <Portraits people={cur.people} />
+              <Corner color={ACC[at % ACC.length]} size={56} />
+            </div>
+            <div className="fr-sp__right">
+              <div className="fr-sp__top">
+                <span className="fr-sp__no" style={{ fontFamily: W }}>
+                  {no2(at)} <i>/ {String(n).padStart(2, '0')}</i>
+                </span>
+                <div className="fr-sp__arrows">
+                  <button type="button" onClick={() => go(at - 1)} aria-label={r.prev}>
+                    ←
+                  </button>
+                  <button type="button" onClick={() => go(at + 1)} aria-label={r.next}>
+                    →
+                  </button>
+                </div>
+              </div>
+              <div className="fr-sp__who">
+                <b style={{ fontFamily: W }}>{cur.people.map((p) => p.name).join(', ')}</b>
+                <span>{cur.talk.company}</span>
+              </div>
+              <h3 style={{ fontFamily: W }}>{cur.talk.title[lang]}</h3>
+              <ol className="fr-sp__ins">
+                {cur.talk.points[lang].map((p, k) => (
+                  <li key={k}>
+                    <b style={{ fontFamily: W }}>{p.big}</b>
+                    <span>{p.text}</span>
+                  </li>
+                ))}
+              </ol>
+              {cur.talk.deck && (
+                <a href={'/docs/forum2026/' + cur.talk.deck.file} download className="fr-sp__deck" style={{ fontFamily: W }}>
+                  <span aria-hidden="true">↓</span>
+                  {r.deck}
+                  <small>
+                    PDF · {String(cur.talk.deck.mb).replace('.', lang === 'en' ? '.' : ',')} {r.mb}
+                  </small>
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="fr-strip" ref={strip} role="tablist" aria-label={r.talksTitle}>
+          {items.map(({ people }, i) => (
+            <button key={i} type="button" role="tab" aria-selected={i === at} className={'fr-strip__it' + (i === at ? ' is-on' : '')} onClick={() => go(i)}>
+              <Portraits people={people} small />
+              <span>{people.map((p) => p.name.split(' ').slice(-1)[0]).join(' · ')}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   )
@@ -173,12 +189,12 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
             </div>
             <div style={{ marginTop: 'auto' }}>
               <h1 style={{ fontFamily: W, fontWeight: 800, fontSize: 'clamp(36px,4.6vw,72px)', lineHeight: 0.94, letterSpacing: '-.03em', textTransform: 'uppercase' }}>
+                <span style={{ display: 'block', marginBottom: '14px', fontSize: '0.5em', lineHeight: 1, letterSpacing: '-.02em', textTransform: 'none', color: '#000' }}>{r.h1sub}</span>
                 Future
                 <br />
                 Architecture
                 <br />
                 Forum <span style={{ color: '#000' }}>2026</span>
-                <span style={{ display: 'block', marginTop: '14px', fontSize: '0.5em', lineHeight: 1, letterSpacing: '-.02em', textTransform: 'none' }}>{r.h1sub}</span>
               </h1>
               <p style={{ marginTop: '22px', maxWidth: '36ch', fontFamily: W, fontWeight: 700, fontSize: 'clamp(19px,1.6vw,24px)', lineHeight: 1.25, letterSpacing: '-.01em' }}>{r.lead}</p>
               <p style={{ marginTop: '12px', maxWidth: '50ch', fontSize: '16px', fontWeight: 500, lineHeight: 1.55 }}>{r.text}</p>
