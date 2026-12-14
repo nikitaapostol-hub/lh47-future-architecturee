@@ -58,7 +58,7 @@ export function WinnersSection({ lang, more }: { lang: Lang; more?: { href: stri
 }
 
 /** Финальный блок «До встречи в 2027»: большая картинка и крупная типографика. */
-export function NextForum({ lang, href, cta, kicker, lead, body }: { lang: Lang; href: string; cta: string; kicker?: string; lead?: string; body?: string }) {
+export function NextForum({ lang, href, cta, kicker, body }: { lang: Lang; href: string; cta: string; kicker?: string; body?: string }) {
   const r = RECAP[lang]
   return (
     <section className="fr-next" aria-labelledby="fr-next">
@@ -68,9 +68,6 @@ export function NextForum({ lang, href, cta, kicker, lead, body }: { lang: Lang;
         <h2 id="fr-next" style={{ fontFamily: W }}>
           {r.nextBig.replace(/\s*2027$/, '')} <span>2027</span>
         </h2>
-        <p className="fr-next__lead" style={{ fontFamily: W }}>
-          {lead || r.nextLead}
-        </p>
         <p className="fr-next__text">{body || r.nextBody}</p>
         <a href={href} className="fr-next__btn" style={{ fontFamily: W }}>
           {cta} <span aria-hidden="true">→</span>

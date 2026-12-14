@@ -15,7 +15,7 @@ import Preloader from './Preloader'
 import { speakerCards } from './am/speakers'
 import type { SpeakerCard, SpeakerIn } from './am/speakers'
 import { ForumPartners, SpeakerPhoto } from './ForumPage'
-import { PROGRAM, RECAP, TALKS } from './forum/recap'
+import { RECAP, TALKS } from './forum/recap'
 import type { Talk } from './forum/recap'
 import { BigHead, NextForum, WinnersSection } from './forum/Winners'
 
@@ -218,27 +218,6 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
 
         {/* ——— Победители премии ——— */}
         <WinnersSection lang={lang} more={{ href: path(lang, '/award'), label: r.winnersMore }} />
-
-        {/* ——— Программа вечера ——— */}
-        <section id="program" aria-labelledby="fr-program" className="fr-prog">
-          <div style={WRAP}>
-            <BigHead id="fr-program" title={r.progTitle} label={r.progLabel} />
-            <ol className="fr-prog__list">
-              {PROGRAM.map((p, i) => (
-                <li key={i} className={'fr-prog__it fr-prog__it--' + p.kind}>
-                  <time className="fr-prog__time" style={{ fontFamily: W }}>
-                    {p.time}
-                  </time>
-                  <div className="fr-prog__what">
-                    {p.kind === 'award' && <span className="fr-prog__tag">{r.progAward}</span>}
-                    <b style={{ fontFamily: W }}>{p.title[lang]}</b>
-                    {p.sub && <span className="fr-prog__sub">{p.sub[lang]}</span>}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
 
         {/* ——— Фото и видео: скоро ——— */}
         <section id="media" aria-labelledby="fr-media" style={SEC}>

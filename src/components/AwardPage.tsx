@@ -298,7 +298,7 @@ export default function AwardPage({ t, lang, deadlineDate, forumDate, nomination
         {results ? (
           <>
             <WinnersSection lang={lang} more={{ href: path(lang, '/forum'), label: R.awToForum }} />
-            <NextForum lang={lang} href={path(lang, '/') + '#join'} cta={R.cta} kicker={R.awNextKicker} lead={R.awNextLead} body={R.awNextBody} />
+            <NextForum lang={lang} href={path(lang, '/') + '#join'} cta={R.cta} kicker={R.awNextKicker} body={R.awNextBody} />
           </>
         ) : (
           <>
