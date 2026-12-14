@@ -1611,14 +1611,14 @@ button.fa-partners__tile {
 .fr-next__l2 {
   display: flex;
   align-items: baseline;
-  gap: 0.12em;
-  margin-top: 0.02em;
+  gap: 0.22em;
+  margin-top: 0.06em;
+  font-size: clamp(44px, 5.4vw, 88px);
 }
 .fr-next__in {
   font-size: clamp(44px, 5.4vw, 88px);
   line-height: 0.9;
   letter-spacing: -0.035em;
-  text-transform: lowercase;
 }
 .fr-next__year {
   font-size: clamp(120px, 15.5vw, 248px);
@@ -1628,7 +1628,7 @@ button.fa-partners__tile {
 }
 .fr-next__text {
   margin-top: clamp(24px, 2.8vw, 40px);
-  max-width: 30ch;
+  max-width: 28ch;
   font-size: clamp(18px, 1.5vw, 21px);
   line-height: 1.55;
   color: #2a2a28;
