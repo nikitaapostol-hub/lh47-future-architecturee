@@ -195,6 +195,19 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
                         <li key={k}>{p}</li>
                       ))}
                     </ul>
+                    {talk.deck && (
+                      <a href={'/docs/forum2026/' + talk.deck.file} download className="fr-deck hv-orange" style={{ fontFamily: W }}>
+                        <span aria-hidden="true" className="fr-deck__ico">
+                          ↓
+                        </span>
+                        <span>
+                          {r.deck}
+                          <small>
+                            PDF · {String(talk.deck.mb).replace('.', lang === 'en' ? '.' : ',')} {r.mb} · {talk.deck.lang}
+                          </small>
+                        </span>
+                      </a>
+                    )}
                     {talk.quote && (
                       <blockquote style={{ margin: 'auto 0 0', paddingTop: '28px' }}>
                         <p style={{ paddingLeft: '18px', borderLeft: '4px solid ' + ACC[i % ACC.length], fontFamily: W, fontWeight: 700, fontSize: 'clamp(17px,1.3vw,20px)', lineHeight: 1.35 }}>{talk.quote[lang]}</p>

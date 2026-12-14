@@ -13,6 +13,8 @@ export type Talk = {
   title: L3
   points: Record<Lang, string[]>
   quote?: L3
+  /** презентация в public/docs/forum2026: файл, размер в МБ, язык слайдов */
+  deck?: { file: string; mb: number; lang: 'RU' | 'RO' | 'EN' }
 }
 
 export type Winner = {
@@ -26,6 +28,8 @@ export type Winner = {
 export const RECAP: Record<Lang, Record<string, string>> = {
   ru: {
     cta: 'Вступить в сообщество',
+    mb: 'МБ',
+    deck: 'Скачать презентацию',
     ctaMenu: 'Вступить в Future Architecture',
     label: 'Итоги форума',
     h1sub: 'Как это было',
@@ -64,6 +68,8 @@ export const RECAP: Record<Lang, Record<string, string>> = {
   },
   ro: {
     cta: 'Alătură-te comunității',
+    mb: 'MB',
+    deck: 'Descarcă prezentarea',
     ctaMenu: 'Alătură-te Future Architecture',
     label: 'Rezultatele forumului',
     h1sub: 'Cum a fost',
@@ -102,6 +108,8 @@ export const RECAP: Record<Lang, Record<string, string>> = {
   },
   en: {
     cta: 'Join the community',
+    mb: 'MB',
+    deck: 'Download the slides',
     ctaMenu: 'Join Future Architecture',
     label: 'Forum recap',
     h1sub: 'How it went',
@@ -178,6 +186,7 @@ export const TALKS: Talk[] = [
   {
     match: [/разлога|razloga/i],
     company: 'Imensitate · Tarol DD · EcoPuls',
+    deck: { file: 'razloga-arhitektura-glazami-biznesa.pdf', mb: 4, lang: 'RU' },
     title: {
       ru: 'Архитектура глазами бизнеса',
       ro: 'Arhitectura prin ochii afacerilor',
@@ -212,6 +221,7 @@ export const TALKS: Talk[] = [
   {
     match: [/соломон|solomon/i, /бивол|bivol/i],
     company: 'Solomon',
+    deck: { file: 'solomon-5-decizii.pdf', mb: 4.9, lang: 'RO' },
     title: {
       ru: '5 решений, которые меняют город',
       ro: '5 decizii care remodelează orașul',
@@ -246,6 +256,7 @@ export const TALKS: Talk[] = [
   {
     match: [/бурунчук|burunciuc/i],
     company: 'Invest Moldova',
+    deck: { file: 'invest-moldova-burunciuc.pdf', mb: 2.8, lang: 'RO' },
     title: {
       ru: 'Инвестиции в промышленную и туристическую недвижимость',
       ro: 'Investiții în imobiliare industriale și turistice',
@@ -275,6 +286,7 @@ export const TALKS: Talk[] = [
   {
     match: [/папанаг|papanag/i],
     company: 'QGroup',
+    deck: { file: 'qgroup-papanaga-energia.pdf', mb: 3.9, lang: 'RU' },
     title: {
       ru: 'Энергия как бизнес',
       ro: 'Energia ca afacere',
@@ -309,6 +321,7 @@ export const TALKS: Talk[] = [
   {
     match: [/стоянов|stoianov|stoyanov/i],
     company: 'QGROUP Technologies',
+    deck: { file: 'qgroup-stoianov-led.pdf', mb: 3.4, lang: 'RU' },
     title: {
       ru: 'LED-экран как часть архитектуры',
       ro: 'Ecranul LED ca parte a arhitecturii',

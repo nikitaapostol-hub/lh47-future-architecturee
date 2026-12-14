@@ -1156,6 +1156,38 @@ button.fa-partners__tile {
   height: 10px;
   background: #000;
 }
+.fr-deck {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  align-self: flex-start;
+  margin-top: 24px;
+  padding: 12px 20px 12px 12px;
+  background: #000;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  transition: background 200ms, color 200ms;
+}
+.fr-deck small {
+  display: block;
+  margin-top: 3px;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+.fr-deck__ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: #e8461e;
+  color: #fff;
+  font-size: 18px;
+}
 .fr-win-img {
   outline-offset: 4px;
 }
@@ -1264,4 +1296,8 @@ button.fa-partners__tile {
   .fr-win-open {
     transition: none;
   }
+}
+.fr-deck:hover .fr-deck__ico,
+.fr-deck:focus-visible .fr-deck__ico {
+  background: #000;
 }
