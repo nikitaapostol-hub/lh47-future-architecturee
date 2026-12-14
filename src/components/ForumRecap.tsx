@@ -1,11 +1,11 @@
 'use client'
 
 /* /forum после форума 9 декабря 2026 — «Future Architecture Forum 2026: как это было».
-   Тот же визуальный язык, что у страницы-анонса (ForumPage): оранжевая шапка,
-   квадратные акценты бренда, плитки партнёров. Анонс с регистрацией остаётся в
-   ForumPage.tsx — пригодится для форума 2027. Тексты итогов — в ./forum/recap.ts. */
+   Визуальный язык страницы-анонса (ForumPage): оранжевая шапка, квадратные акценты,
+   плитки партнёров. Анонс с регистрацией остаётся в ForumPage.tsx — к форуму 2027.
+   Тексты итогов — в ./forum/recap.ts. */
 
-import { useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dict } from '@/i18n/dict'
 import type { Lang } from '@/i18n/links'
 import { path } from '@/i18n/links'
@@ -16,15 +16,16 @@ import { speakerCards } from './am/speakers'
 import type { SpeakerCard, SpeakerIn } from './am/speakers'
 import { ForumPartners, SpeakerPhoto } from './ForumPage'
 import { RECAP, TALKS, WINNERS } from './forum/recap'
+import type { Talk } from './forum/recap'
 
 type Props = { t: Dict; lang: Lang; speakers?: SpeakerIn[] }
 
-const CAP: S = { fontSize: '12px', fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', color: '#55554F' }
-const H2: S = { fontFamily: W, fontWeight: 700, fontSize: 'clamp(28px,3vw,44px)', lineHeight: 1.05, letterSpacing: '-.025em' }
+const CAP: S = { fontSize: '12px', fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase' }
+const H2: S = { fontFamily: W, fontWeight: 700, fontSize: 'clamp(30px,3.4vw,52px)', lineHeight: 1.02, letterSpacing: '-.03em' }
 const WRAP: S = { maxWidth: '1440px', margin: '0 auto', padding: '0 clamp(20px,4vw,64px)' }
-const SEC: S = { padding: 'clamp(56px,6vw,104px) 0' }
+const SEC: S = { padding: 'clamp(64px,7vw,120px) 0' }
 const BTN: S = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '14px', minHeight: '52px', padding: '0 26px', background: '#000', color: '#fff', fontFamily: W, fontWeight: 700, fontSize: '14px', textAlign: 'center', transition: 'background 200ms,color 200ms' }
-const ACC = ['#E8461E', '#1A52A0', '#E5D900', '#000', '#E8461E', '#1A52A0']
+const ACC = ['#E8461E', '#1A52A0', '#E5D900']
 
 /** Квадратный уголок бренда в правом верхнем углу блока. */
 function Corner({ color, size = 64 }: { color: string; size?: number }) {
@@ -36,20 +37,105 @@ function Corner({ color, size = 64 }: { color: string; size?: number }) {
   )
 }
 
-function SectionHead({ id, label, title, text, side }: { id: string; label?: string; title: string; text?: string; side?: React.ReactNode }) {
+/** Карточка выступления в карусели: портрет, тема, три инсайта, презентация. */
+function TalkCard({ talk, people, lang, i, r }: { talk: Talk; people: SpeakerCard[]; lang: Lang; i: number; r: Record<string, string> }) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '20px 64px' }}>
-      <div>
-        {label && <div style={{ ...CAP, marginBottom: '14px' }}>{label}</div>}
-        <h2 id={id} style={{ maxWidth: '20ch', ...H2 }}>
-          {title}
-        </h2>
+    <article className="fr-tcard">
+      <div className="fr-tcard__ph">
+        {people.map((p, k) => (
+          <div key={k} className="fr-tcard__img">
+            {p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <span style={{ fontFamily: W }}>{p.initials}</span>}
+          </div>
+        ))}
+        <span className="fr-tcard__no" style={{ fontFamily: W }}>
+          {no2(i)}
+        </span>
+        <Corner color={ACC[i % ACC.length]} size={48} />
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '20px', maxWidth: '46ch' }}>
-        {text && <p style={{ fontSize: '17px', lineHeight: 1.6, color: '#55554F' }}>{text}</p>}
-        {side}
+      <div className="fr-tcard__body">
+        <div className="fr-tcard__who">
+          <b>{people.map((p) => p.name).join(', ')}</b>
+          <span>{talk.company}</span>
+        </div>
+        <h3 style={{ fontFamily: W }}>{talk.title[lang]}</h3>
+        <ul className="fr-ins">
+          {talk.points[lang].map((p, k) => (
+            <li key={k}>
+              <b style={{ fontFamily: W }}>{p.big}</b>
+              <span>{p.text}</span>
+            </li>
+          ))}
+        </ul>
+        {talk.quote && <p className="fr-tcard__q">«{talk.quote[lang]}»</p>}
+        {talk.deck && (
+          <a href={'/docs/forum2026/' + talk.deck.file} download className="fr-tcard__deck">
+            <span aria-hidden="true">↓</span>
+            {r.deck}
+            <small>
+              PDF · {String(talk.deck.mb).replace('.', lang === 'en' ? '.' : ',')} {r.mb}
+            </small>
+          </a>
+        )}
       </div>
-    </div>
+    </article>
+  )
+}
+
+/** Карусель выступлений: прокрутка с привязкой к карточкам, стрелки и счётчик. */
+function Talks({ items, lang, r }: { items: { talk: Talk; people: SpeakerCard[] }[]; lang: Lang; r: Record<string, string> }) {
+  const track = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState({ at: 0, start: true, end: false })
+
+  const sync = useCallback(() => {
+    const el = track.current
+    if (!el) return
+    const card = el.firstElementChild as HTMLElement | null
+    const step = card ? card.offsetWidth + 24 : 1
+    setPos({ at: Math.round(el.scrollLeft / step), start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 })
+  }, [])
+
+  useEffect(() => {
+    sync()
+    window.addEventListener('resize', sync)
+    return () => window.removeEventListener('resize', sync)
+  }, [sync])
+
+  const go = (dir: 1 | -1) => {
+    const el = track.current
+    const card = el?.firstElementChild as HTMLElement | null
+    if (!el || !card) return
+    el.scrollBy({ left: dir * (card.offsetWidth + 24), behavior: 'smooth' })
+  }
+
+  return (
+    <section id="talks" aria-labelledby="fr-talks" className="fr-talks">
+      <div style={WRAP}>
+        <div className="fr-head">
+          <div>
+            <div style={{ ...CAP, color: '#55554F' }}>{r.talksText}</div>
+            <h2 id="fr-talks" style={{ ...H2, marginTop: '14px' }}>
+              {r.talksTitle}
+            </h2>
+          </div>
+          <div className="fr-nav">
+            <span className="fr-nav__count" aria-hidden="true">
+              {no2(Math.min(pos.at, items.length - 1))} / {String(items.length).padStart(2, '0')}
+            </span>
+            <button type="button" onClick={() => go(-1)} disabled={pos.start} aria-label={r.prev}>
+              ←
+            </button>
+            <button type="button" onClick={() => go(1)} disabled={pos.end} aria-label={r.next}>
+              →
+            </button>
+          </div>
+        </div>
+      </div>
+      <div className="fr-track" ref={track} onScroll={sync} tabIndex={0} aria-label={r.talksTitle}>
+        {items.map(({ talk, people }, i) => (
+          <TalkCard key={i} talk={talk} people={people} lang={lang} i={i} r={r} />
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -67,12 +153,6 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
       })).filter((x) => x.people.length > 0),
     [cards],
   )
-
-  const stats = [
-    [String(cards.length), r.statSpeakers],
-    [String(WINNERS.length), r.statNoms],
-    ['25+', r.statPartners],
-  ]
 
   return (
     <div lang={lang} className="sel-orange" style={{ background: '#fff', color: '#000', overflowX: 'clip' }}>
@@ -113,32 +193,13 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
           </div>
         </section>
 
-        {/* ——— Цифры и смысл ——— */}
-        <section style={{ background: '#000', color: '#fff' }}>
-          <div style={{ ...WRAP, padding: 'clamp(48px,5vw,88px) clamp(20px,4vw,64px)' }}>
-            <p style={{ maxWidth: '30ch', fontFamily: W, fontWeight: 700, fontSize: 'clamp(24px,2.6vw,40px)', lineHeight: 1.18, letterSpacing: '-.02em' }}>
-              <span style={{ color: '#E8461E' }}>«</span>
-              {r.mission}
-              <span style={{ color: '#E8461E' }}>»</span>
-            </p>
-            <div className="fr-stats">
-              {stats.map(([n, l], i) => (
-                <div key={i} style={{ paddingTop: '18px', borderTop: '1px solid #fff' }}>
-                  <div style={{ fontFamily: W, fontWeight: 800, fontSize: 'clamp(56px,7vw,112px)', lineHeight: 0.85, letterSpacing: '-.05em' }}>
-                    {n}
-                  </div>
-                  <div style={{ marginTop: '14px', fontSize: '13px', fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', color: ['#E8461E', '#E5D900', '#8FB3E8'][i] }}>{l}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* ——— Спикеры ——— */}
         {cards.length > 0 && (
           <section id="speakers" aria-labelledby="fr-speakers" style={SEC}>
             <div style={WRAP}>
-              <SectionHead id="fr-speakers" title={r.speakersTitle} text={r.speakersText} />
+              <h2 id="fr-speakers" style={H2}>
+                {r.speakersTitle}
+              </h2>
               <div className="am-g4p" style={{ display: 'grid', gap: '32px 24px', marginTop: 'clamp(32px,3vw,48px)' }}>
                 {cards.map((s, i) => (
                   <div key={i} className="am-card" style={{ position: 'relative' }}>
@@ -152,130 +213,57 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
           </section>
         )}
 
-        {/* ——— О чём говорили ——— */}
-        {talks.length > 0 && (
-          <section id="talks" aria-labelledby="fr-talks" style={{ ...SEC, paddingTop: 0 }}>
-            <div style={WRAP}>
-              <div style={{ paddingTop: 'clamp(48px,5vw,72px)', borderTop: '1px solid #E6E6E3' }}>
-                <SectionHead id="fr-talks" title={r.talksTitle} text={r.talksText} />
-              </div>
-              <div className="am-f2 fr-talks" style={{ display: 'grid', gap: '24px', marginTop: 'clamp(32px,3vw,48px)' }}>
-                {talks.map(({ talk, people }, i) => (
-                  <article key={i} className="fr-talk" style={{ position: 'relative', display: 'flex', flexDirection: 'column', background: '#F3F3F1', padding: 'clamp(24px,3vw,44px)' }}>
-                    <Corner color={ACC[i % ACC.length]} />
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px', paddingRight: '56px' }}>
-                      <div style={{ display: 'flex' }}>
-                        {people.map((p, k) => (
-                          <span key={k} className="fr-ava" style={{ marginLeft: k ? '-12px' : 0 }}>
-                            {p.img ? <img src={p.img} alt="" loading="lazy" /> : <span>{p.initials}</span>}
-                          </span>
-                        ))}
-                      </div>
-                      <div>
-                        <div style={{ fontFamily: W, fontWeight: 700, fontSize: '16px', lineHeight: 1.25 }}>{people.map((p) => p.name).join(', ')}</div>
-                        <div style={{ marginTop: '2px', fontSize: '13px', lineHeight: 1.4, color: '#55554F' }}>{talk.company}</div>
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', gap: '16px', marginTop: '28px', paddingTop: '18px', borderTop: '1px solid #000' }}>
-                      <span style={{ flex: 'none', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', color: '#E8461E' }}>{no2(i)}</span>
-                      <h3 style={{ fontFamily: W, fontWeight: 700, fontSize: 'clamp(21px,1.9vw,30px)', lineHeight: 1.12, letterSpacing: '-.02em' }}>{talk.title[lang]}</h3>
-                    </div>
-                    <ul className="fr-points">
-                      {talk.points[lang].map((p, k) => (
-                        <li key={k}>{p}</li>
-                      ))}
-                    </ul>
-                    {talk.deck && (
-                      <a href={'/docs/forum2026/' + talk.deck.file} download className="fr-deck hv-orange" style={{ fontFamily: W }}>
-                        <span aria-hidden="true" className="fr-deck__ico">
-                          ↓
-                        </span>
-                        <span>
-                          {r.deck}
-                          <small>
-                            PDF · {String(talk.deck.mb).replace('.', lang === 'en' ? '.' : ',')} {r.mb} · {talk.deck.lang}
-                          </small>
-                        </span>
-                      </a>
-                    )}
-                    {talk.quote && (
-                      <blockquote style={{ margin: 'auto 0 0', paddingTop: '28px' }}>
-                        <p style={{ paddingLeft: '18px', borderLeft: '4px solid ' + ACC[i % ACC.length], fontFamily: W, fontWeight: 700, fontSize: 'clamp(17px,1.3vw,20px)', lineHeight: 1.35 }}>{talk.quote[lang]}</p>
-                      </blockquote>
-                    )}
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
+        {/* ——— О чём говорили (карусель) ——— */}
+        {talks.length > 0 && <Talks items={talks} lang={lang} r={r} />}
 
         {/* ——— Победители премии ——— */}
-        <section id="winners" aria-labelledby="fr-winners" style={{ ...SEC, background: '#F3F3F1' }}>
-          <div style={WRAP}>
-            <SectionHead
-              id="fr-winners"
-              label={r.winnersLabel}
-              title={r.winnersTitle}
-              text={r.winnersText}
-              side={
-                <a href={path(lang, '/award')} className="hv-orange" style={BTN}>
-                  {r.winnersMore} <span aria-hidden="true">→</span>
-                </a>
-              }
-            />
-            <div className="am-f2" style={{ display: 'grid', gap: 'clamp(32px,3vw,48px) 24px', marginTop: 'clamp(32px,3vw,48px)' }}>
-              {WINNERS.map((w) => (
-                <article key={w.slug} className="am-card">
-                  <a href={`/img/forum2026/w-${w.slug}-full.jpg`} target="_blank" rel="noopener" aria-label={`${w.project} — ${r.open}`} className="am-zoom fr-win-img" style={{ display: 'block', position: 'relative', aspectRatio: '16/9', overflow: 'hidden', background: '#111' }}>
-                    <img src={`/img/forum2026/w-${w.slug}.jpg`} alt={`${w.nomination[lang]}: ${w.project}`} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                    <span className="fr-win-open" aria-hidden="true">
-                      ↗
-                    </span>
+        <section id="winners" aria-labelledby="fr-winners" className="fr-win">
+          <div style={{ ...WRAP, position: 'relative' }}>
+            <div className="fr-win__head">
+              <div style={{ ...CAP, color: '#E5D900' }}>{r.winnersLabel}</div>
+              <h2 id="fr-winners" style={{ fontFamily: W }}>
+                {r.winnersTitle2}
+              </h2>
+              <p>{r.winnersMeta}</p>
+              <a href={path(lang, '/award')} className="fr-win__more" style={{ fontFamily: W }}>
+                {r.winnersMore} <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <ol className="fr-win__grid">
+              {WINNERS.map((w, i) => (
+                <li key={w.slug} className="fr-win__item">
+                  <a href={`/img/forum2026/w-${w.slug}-full.jpg`} target="_blank" rel="noopener" aria-label={`${w.project} — ${r.open}`} className="fr-win__img">
+                    <img src={`/img/forum2026/w-${w.slug}.jpg`} alt={`${w.nomination[lang]}: ${w.project}`} loading="lazy" />
                   </a>
-                  <div style={{ marginTop: '18px', fontSize: '12px', fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', color: '#E8461E' }}>{w.nomination[lang]}</div>
-                  <h3 style={{ marginTop: '8px', fontFamily: W, fontWeight: 700, fontSize: 'clamp(20px,1.6vw,26px)', lineHeight: 1.15, letterSpacing: '-.015em' }}>{w.project}</h3>
-                  <p style={{ marginTop: '6px', fontSize: '15px', lineHeight: 1.5, color: '#55554F' }}>
-                    {w.authors[lang]} · {w.company}
-                  </p>
-                </article>
+                  <div className="fr-win__cap">
+                    <span className="fr-win__no" style={{ fontFamily: W }}>
+                      {no2(i)}
+                    </span>
+                    <div>
+                      <div className="fr-win__nom">{w.nomination[lang]}</div>
+                      <h3 style={{ fontFamily: W }}>{w.project}</h3>
+                      <p>
+                        {w.authors[lang]} · {w.company}
+                      </p>
+                    </div>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
-        {/* ——— Видео (скоро) ——— */}
-        <section id="video" aria-labelledby="fr-video" style={SEC}>
+        {/* ——— Фото и видео: скоро ——— */}
+        <section id="media" aria-labelledby="fr-media" style={SEC}>
           <div style={WRAP}>
-            <SectionHead id="fr-video" title={r.videoTitle} text={r.videoText} />
-            <div className="fr-vtile fr-vtile--main" style={{ position: 'relative', aspectRatio: '21/9', marginTop: 'clamp(32px,3vw,48px)', background: '#111', overflow: 'hidden' }}>
-              <img src="/img/fo-photo-event.jpg" alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'grayscale(1)', opacity: 0.38 }} />
-              <Corner color="#E8461E" size={88} />
-              <span className="fr-play" aria-hidden="true" />
-              <span style={{ position: 'absolute', left: 'clamp(16px,2vw,28px)', bottom: 'clamp(16px,2vw,28px)', color: '#fff', fontSize: '12px', fontWeight: 700, letterSpacing: '.12em', textTransform: 'uppercase' }}>{r.soon}</span>
-            </div>
-          </div>
-        </section>
-
-        {/* ——— Фотоотчёт (скоро) ——— */}
-        <section id="gallery" aria-labelledby="fr-gallery" style={{ ...SEC, paddingTop: 0 }}>
-          <div style={WRAP}>
-            <div style={{ paddingTop: 'clamp(48px,5vw,72px)', borderTop: '1px solid #E6E6E3' }}>
-              <SectionHead id="fr-gallery" title={r.galleryTitle} text={r.galleryText} />
-            </div>
-            <div className="fr-gallery" aria-hidden="true">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className={'fr-gtile fr-gtile--' + (i + 1)}>
-                  {i === 0 && (
-                    <>
-                      <Corner color="#E8461E" size={72} />
-                      <span className="fr-gsoon" style={{ fontFamily: W }}>
-                        {r.soon}
-                      </span>
-                    </>
-                  )}
-                </div>
-              ))}
+            <div className="fr-media">
+              <h2 id="fr-media" style={H2}>
+                {r.mediaTitle}
+              </h2>
+              <div className="fr-media__soon">
+                <span aria-hidden="true" />
+                <p style={{ fontFamily: W }}>{r.soon}</p>
+              </div>
             </div>
           </div>
         </section>
