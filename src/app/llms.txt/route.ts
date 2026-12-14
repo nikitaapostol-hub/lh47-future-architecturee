@@ -41,7 +41,7 @@ Founded by the architecture bureau LH47 ARCH (https://lh47arch.com) and InStyle 
 
 - Future Architecture is a professional community of architects, interior designers, developers and building-industry companies in Moldova. Membership is by application (residents and partners).
 - Future Architecture Forum 2026, an architecture and real-estate forum, took place in Chișinău on ${forumDate} (venue Range Rover Moldova). The forum page is now a recap: speakers and their talks, Future Architecture Award 2026 winners, partners, photos and videos.${speakers.length ? `\n- Forum speakers: ${speakers.join('; ')}.` : ''}
-- Future Architecture Award 2026 is an architecture and design award in Moldova with a student competition.${noms.length ? ` Categories: ${noms.join('; ')}.` : ''}${deadline ? ` Applications until ${deadline}.` : ''} The 2026 winners were announced on stage at the forum and are listed on the forum page.
+- Future Architecture Award 2026 is an architecture and design award in Moldova with a student competition.${noms.length ? ` Categories: ${noms.join('; ')}.` : ''}${deadline ? ` Applications until ${deadline}.` : ''} The 2026 winners were announced on stage at the forum on 9 December 2026 and are listed on the award page and the forum page.
 
 ## Pages
 

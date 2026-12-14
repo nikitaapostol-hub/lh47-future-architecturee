@@ -18,13 +18,7 @@ export type Talk = {
   deck?: { file: string; mb: number; lang: 'RU' | 'RO' | 'EN' }
 }
 
-export type Winner = {
-  slug: string
-  nomination: L3
-  project: string
-  authors: L3
-  company: string
-}
+export type Winner = { slug: string; nomination: L3; project: string; authors: L3; company: string }
 
 export const RECAP: Record<Lang, Record<string, string>> = {
   ru: {
@@ -70,6 +64,27 @@ export const RECAP: Record<Lang, Record<string, string>> = {
     nextLabel: 'Форум 2027',
     nextTitle: 'Увидимся на следующем форуме',
     nextText: 'Вступайте в сообщество Future Architecture, чтобы первыми узнать о следующем форуме.',
+    progLabel: '9 декабря · Land Rover Moldova',
+    progTitle: 'Программа вечера',
+    progAward: 'Награждение',
+    progTalk: 'Выступление',
+    nextKicker: 'Future Architecture Forum',
+    nextBig: 'До встречи в 2027',
+    nextLead: 'Это был первый форум. Дальше будет больше.',
+    nextBody: 'Вступайте в сообщество Future Architecture, чтобы первыми узнать дату, спикеров и номинации следующего года.',
+    nextAlt: 'Лестница к оранжевому порталу в бетонной стене',
+    awBadge: 'Итоги 2026',
+    awLead: 'Победители объявлены. 9 декабря на сцене Future Architecture Forum мы наградили лучшие проекты года.',
+    awCeremony: 'Награждение',
+    awCeremonyNote: 'Future Architecture Forum, Land Rover Moldova',
+    awCount: 'Победителей',
+    awCountNote: '5 номинаций, 2 спецноминации QGROUP и студенческий конкурс',
+    awToWinners: 'Смотреть победителей',
+    awToForum: 'Как прошёл форум',
+    awCta: 'Победители',
+    awNextKicker: 'Future Architecture Award',
+    awNextLead: 'Готовьте проекты к следующему сезону премии.',
+    awNextBody: 'Вступайте в сообщество Future Architecture, чтобы первыми узнать о старте приёма заявок.',
   },
   ro: {
     cta: 'Alătură-te comunității',
@@ -114,6 +129,27 @@ export const RECAP: Record<Lang, Record<string, string>> = {
     nextLabel: 'Forumul 2027',
     nextTitle: 'Ne vedem la următorul forum',
     nextText: 'Alătură-te comunității Future Architecture ca să afli primul despre următorul forum.',
+    progLabel: '9 decembrie · Land Rover Moldova',
+    progTitle: 'Programul serii',
+    progAward: 'Premiere',
+    progTalk: 'Discurs',
+    nextKicker: 'Future Architecture Forum',
+    nextBig: 'Ne vedem în 2027',
+    nextLead: 'A fost primul forum. Urmează și mai mult.',
+    nextBody: 'Alătură-te comunității Future Architecture ca să afli primul data, speakerii și nominalizările anului viitor.',
+    nextAlt: 'Scară spre un portal portocaliu într-un perete de beton',
+    awBadge: 'Rezultate 2026',
+    awLead: 'Câștigătorii au fost anunțați. Pe 9 decembrie, pe scena Future Architecture Forum, am premiat cele mai bune proiecte ale anului.',
+    awCeremony: 'Premierea',
+    awCeremonyNote: 'Future Architecture Forum, Land Rover Moldova',
+    awCount: 'Câștigători',
+    awCountNote: '5 nominalizări, 2 nominalizări speciale QGROUP și concursul studențesc',
+    awToWinners: 'Vezi câștigătorii',
+    awToForum: 'Cum a fost forumul',
+    awCta: 'Câștigătorii',
+    awNextKicker: 'Future Architecture Award',
+    awNextLead: 'Pregătește proiectele pentru următorul sezon al premiului.',
+    awNextBody: 'Alătură-te comunității Future Architecture ca să afli primul când pornește înscrierea.',
   },
   en: {
     cta: 'Join the community',
@@ -158,100 +194,36 @@ export const RECAP: Record<Lang, Record<string, string>> = {
     nextLabel: 'Forum 2027',
     nextTitle: 'See you at the next forum',
     nextText: 'Join the Future Architecture community to be the first to hear about the next forum.',
+    progLabel: '9 December · Land Rover Moldova',
+    progTitle: 'The evening',
+    progAward: 'Award',
+    progTalk: 'Talk',
+    nextKicker: 'Future Architecture Forum',
+    nextBig: 'See you in 2027',
+    nextLead: 'This was the first forum. There is more to come.',
+    nextBody: 'Join the Future Architecture community to be the first to know next year’s date, speakers and categories.',
+    nextAlt: 'Stairs leading to an orange portal in a concrete wall',
+    awBadge: '2026 results',
+    awLead: 'The winners are announced. On 9 December, on stage at Future Architecture Forum, we celebrated the best projects of the year.',
+    awCeremony: 'Ceremony',
+    awCeremonyNote: 'Future Architecture Forum, Land Rover Moldova',
+    awCount: 'Winners',
+    awCountNote: '5 categories, 2 QGROUP special awards and the student competition',
+    awToWinners: 'See the winners',
+    awToForum: 'How the forum went',
+    awCta: 'Winners',
+    awNextKicker: 'Future Architecture Award',
+    awNextLead: 'Get your projects ready for the next award season.',
+    awNextBody: 'Join the Future Architecture community to be the first to know when applications open.',
   },
 }
 
 /* Порядок — как спикеры в админке. Каждый инсайт сверен со слайдами презентации. */
 export const TALKS: Talk[] = [
   {
-    match: [/волошин|voloshin|woloshin|voloșin/i],
-    company: 'Simpals · Woloshin Banya',
-    title: {
-      ru: 'От пикселей к кирпичам: почему я инвестирую в офлайн',
-      ro: 'De la pixeli la cărămizi: de ce investesc în offline',
-      en: 'From pixels to bricks: why I invest in offline',
-    },
-    points: {
-      ru: [
-        { big: 'Нет Ctrl+Z', text: 'В IT ошибку исправляет обновление. На стройке иногда приходится сносить стену.' },
-        { big: 'Офлайн ценнее', text: 'Чем больше мы живём в экранах, тем дороже стоят настоящие впечатления.' },
-        { big: 'Подпись и печать', text: 'Картинку заказчик теперь нарисует сам с помощью ИИ. От архитектора он ждёт решения лучше своего и ответственности за него.' },
-      ],
-      ro: [
-        { big: 'Fără Ctrl+Z', text: 'În IT greșeala o repară un update. Pe șantier uneori trebuie să dărâmi un perete.' },
-        { big: 'Offline-ul valorează mai mult', text: 'Cu cât trăim mai mult în ecrane, cu atât experiențele reale sunt mai prețioase.' },
-        { big: 'Semnătura și ștampila', text: 'Imaginea clientul o face acum singur, cu IA. De la arhitect așteaptă o soluție mai bună decât a sa și responsabilitate pentru ea.' },
-      ],
-      en: [
-        { big: 'No Ctrl+Z', text: 'In IT an update fixes a mistake. On a building site you sometimes have to knock down a wall.' },
-        { big: 'Offline is worth more', text: 'The more we live in screens, the more real experiences are worth.' },
-        { big: 'Signature and stamp', text: 'Clients can now make the pictures themselves with AI. From an architect they expect a better solution than their own, and responsibility for it.' },
-      ],
-    },
-    deck: { file: 'voloshin-ot-pikselei-k-kirpicham.pdf', mb: 7.4, lang: 'RU' },
-  },
-  {
-    match: [/разлога|razloga/i],
-    company: 'Imensitate · Tarol DD · EcoPuls',
-    title: {
-      ru: 'Архитектура глазами бизнеса',
-      ro: 'Arhitectura prin ochii afacerilor',
-      en: 'Architecture through the eyes of business',
-    },
-    points: {
-      ru: [
-        { big: 'Четыре взгляда', text: 'Арендатор, оператор, инвестор и собственник смотрят на здание по-разному. Ответить им всем нужно до первого эскиза.' },
-        { big: '¼ бюджета', text: 'Столько стоила одна неудачная разгрузочная рампа. Ошибку увидели уже после открытия магазина.' },
-        { big: 'Локация не спасёт', text: 'Низкий потолок, узкий вход или неудобная разгрузка, и бизнес откажется от помещения даже в лучшем месте.' },
-      ],
-      ro: [
-        { big: 'Patru priviri', text: 'Chiriașul, operatorul, investitorul și proprietarul văd clădirea diferit. Toți au nevoie de răspunsuri înainte de prima schiță.' },
-        { big: '¼ din buget', text: 'Atât a costat o singură rampă de descărcare nereușită. Greșeala s-a văzut abia după deschiderea magazinului.' },
-        { big: 'Locația nu salvează', text: 'Tavan jos, intrare îngustă sau descărcare incomodă, și afacerea refuză spațiul chiar și în cel mai bun loc.' },
-      ],
-      en: [
-        { big: 'Four points of view', text: 'The tenant, the operator, the investor and the owner see a building differently. All of them need answers before the first sketch.' },
-        { big: '¼ of the budget', text: 'That is what one badly designed loading ramp cost. The mistake showed up only after the store opened.' },
-        { big: 'Location won’t save you', text: 'A low ceiling, a narrow entrance or awkward loading, and business will turn the space down even in the best spot.' },
-      ],
-    },
-    deck: { file: 'razloga-arhitektura-glazami-biznesa.pdf', mb: 4, lang: 'RU' },
-  },
-  {
-    match: [/мырза|mîrza|mirza|myrza|mârza/i],
-    company: 'LH47 ARCH',
-    title: {
-      ru: 'Рупор: почему сильные голоса архитекторов звучат тихо',
-      ro: 'Portavocea: de ce vocile puternice ale arhitecților se aud încet',
-      en: 'The megaphone: why strong architects’ voices sound quiet',
-    },
-    points: {
-      ru: [
-        { big: '74%', text: 'британских архитектурных бюро уже работают с ИИ. В 2024 году их было 41%. А где сейчас мы?' },
-        { big: '6 лет или 1 год', text: 'Столько уходит на новые навыки: в одиночку или вместе с коллегами.' },
-        { big: '1–2%', text: 'архитекторов доходят до своей архитектуры. Мечтаем о пятом этаже, а живём на первом.' },
-      ],
-      ro: [
-        { big: '74%', text: 'dintre birourile de arhitectură britanice lucrează deja cu IA. În 2024 erau 41%. Unde suntem noi?' },
-        { big: '6 ani sau 1 an', text: 'Atât durează competențele noi: de unul singur sau împreună cu colegii.' },
-        { big: '1–2%', text: 'dintre arhitecți ajung la propria arhitectură. Visăm la etajul cinci, dar trăim la primul.' },
-      ],
-      en: [
-        { big: '74%', text: 'of UK architecture practices already work with AI. In 2024 it was 41%. Where are we?' },
-        { big: '6 years or 1', text: 'That is how long new skills take: alone, or together with colleagues.' },
-        { big: '1–2%', text: 'of architects reach their own architecture. We dream of the fifth floor but live on the first.' },
-      ],
-    },
-    deck: { file: 'myrza-rupor.pdf', mb: 1.6, lang: 'RU' },
-  },
-  {
     match: [/ионицэ|ионица|ioniță|ionita|ionitsa|ionitse/i],
     company: 'IDIS Viitorul',
-    title: {
-      ru: 'Строительство в Молдове: оживление после 2022 года',
-      ro: 'Construcțiile în Moldova: înviorare după 2022',
-      en: 'Construction in Moldova: recovery after 2022',
-    },
+    title: { ru: 'Строительство в Молдове: оживление после 2022 года', ro: 'Construcțiile în Moldova: înviorare după 2022', en: 'Construction in Moldova: recovery after 2022' },
     points: {
       ru: [
         { big: '×2,9', text: 'Во столько выросла стройка в Молдове с 2015 года: до 23,5 млрд леев в год.' },
@@ -272,121 +244,32 @@ export const TALKS: Talk[] = [
     deck: { file: 'ionita-constructii-moldova.pdf', mb: 0.4, lang: 'RO' },
   },
   {
-    match: [/папанаг|papanag/i],
-    company: 'QGroup',
-    title: {
-      ru: 'Энергия как бизнес',
-      ro: 'Energia ca afacere',
-      en: 'Energy as a business',
-    },
+    match: [/разлога|razloga/i],
+    company: 'Imensitate · Tarol DD · EcoPuls',
+    title: { ru: 'Архитектура глазами бизнеса', ro: 'Arhitectura prin ochii afacerilor', en: 'Architecture through the eyes of business' },
     points: {
       ru: [
-        { big: '75%', text: 'электричества Молдова покупает за границей. С 2027 года крупный бизнес выходит на свободный рынок.' },
-        { big: '0,69 лея', text: 'платит LOCAL за кВт·ч вместо 3,56. Собственная станция экономит сети 1,2 млн € в год.' },
-        { big: '700 млн €', text: 'Пока одни сомневаются, другие строят: столько вложено в новую энергетику Молдовы, и 99% этих денег от местных частных инвесторов.' },
+        { big: 'Четыре взгляда', text: 'Арендатор, оператор, инвестор и собственник смотрят на здание по-разному. Ответить им всем нужно до первого эскиза.' },
+        { big: '¼ бюджета', text: 'Столько стоила одна неудачная разгрузочная рампа. Ошибку увидели уже после открытия магазина.' },
+        { big: 'Локация не спасёт', text: 'Низкий потолок, узкий вход или неудобная разгрузка, и бизнес откажется от помещения даже в лучшем месте.' },
       ],
       ro: [
-        { big: '75%', text: 'din electricitate Moldova o cumpără din afară. Din 2027 afacerile mari ies pe piața liberă.' },
-        { big: '0,69 lei', text: 'plătește LOCAL pe kWh în loc de 3,56. Propria centrală economisește rețelei 1,2 mil. € pe an.' },
-        { big: '700 mil. €', text: 'În timp ce unii se îndoiesc, alții construiesc: atât s-a investit în energia nouă a Moldovei, iar 99% sunt bani ai investitorilor privați locali.' },
+        { big: 'Patru priviri', text: 'Chiriașul, operatorul, investitorul și proprietarul văd clădirea diferit. Toți au nevoie de răspunsuri înainte de prima schiță.' },
+        { big: '¼ din buget', text: 'Atât a costat o singură rampă de descărcare nereușită. Greșeala s-a văzut abia după deschiderea magazinului.' },
+        { big: 'Locația nu salvează', text: 'Tavan jos, intrare îngustă sau descărcare incomodă, și afacerea refuză spațiul chiar și în cel mai bun loc.' },
       ],
       en: [
-        { big: '75%', text: 'of Moldova’s electricity is bought abroad. From 2027 big business moves to the free market.' },
-        { big: '0.69 lei', text: 'is what LOCAL pays per kWh instead of 3.56. Its own power plant saves the chain €1.2M a year.' },
-        { big: '€700M', text: 'While some doubt, others build: that is the investment in Moldova’s new energy, and 99% of it comes from local private investors.' },
+        { big: 'Four points of view', text: 'The tenant, the operator, the investor and the owner see a building differently. All of them need answers before the first sketch.' },
+        { big: '¼ of the budget', text: 'That is what one badly designed loading ramp cost. The mistake showed up only after the store opened.' },
+        { big: 'Location won’t save you', text: 'A low ceiling, a narrow entrance or awkward loading, and business will turn the space down even in the best spot.' },
       ],
     },
-    deck: { file: 'qgroup-papanaga-energia.pdf', mb: 3.9, lang: 'RU' },
-  },
-  {
-    match: [/стоянов|stoianov|stoyanov/i],
-    company: 'QGROUP Technologies',
-    title: {
-      ru: 'LED-экран как часть архитектуры',
-      ro: 'Ecranul LED ca parte a arhitecturii',
-      en: 'The LED screen as part of architecture',
-    },
-    points: {
-      ru: [
-        { big: 'Статика проигрывает', text: 'Экран в фасаде меняет облик здания без ремонта и монтажа.' },
-        { big: '3 в 1', text: 'Экран информирует, создаёт образ здания и приносит доход.' },
-        { big: '4–6 месяцев', text: 'Столько окупается умная парковка на 100 мест.' },
-      ],
-      ro: [
-        { big: 'Statica pierde', text: 'Ecranul din fațadă schimbă imaginea clădirii fără renovare și montaj.' },
-        { big: '3 în 1', text: 'Ecranul informează, creează imaginea clădirii și aduce venit.' },
-        { big: '4–6 luni', text: 'Atât se recuperează o parcare inteligentă cu 100 de locuri.' },
-      ],
-      en: [
-        { big: 'Static loses', text: 'A facade screen changes the building’s look without renovation or installation.' },
-        { big: '3 in 1', text: 'The screen informs, shapes the building’s image and earns money.' },
-        { big: '4–6 months', text: 'That is the payback of a smart car park for 100 cars.' },
-      ],
-    },
-    deck: { file: 'qgroup-stoianov-led.pdf', mb: 3.4, lang: 'RU' },
-  },
-  {
-    match: [/гроян|groian/i],
-    company: 'DJOFRA-M · SONOTIZ',
-    title: {
-      ru: 'Три места, где решается тишина в доме',
-      ro: 'Trei locuri în care se decide liniștea',
-      en: 'Three places where a home’s silence is decided',
-    },
-    points: {
-      ru: [
-        { big: 'Тишина под полом', text: 'От шагов соседей сверху спасает слой под стяжкой. Его кладут до заливки, и жилец его никогда не увидит.' },
-        { big: '−24 дБ', text: 'ударного шума убирают 12 мм материала под стяжкой. Так показали испытания в лаборатории Kiwa в Германии.' },
-        { big: 'Розетка', text: 'Самое слабое место тихой стены. Подрозетник без обработки ослабляет всю звукоизоляцию.' },
-      ],
-      ro: [
-        { big: 'Liniștea de sub pardoseală', text: 'De pașii vecinilor de sus te salvează stratul de sub șapă. Se pune înainte de turnare, iar locatarul nu îl va vedea niciodată.' },
-        { big: '−24 dB', text: 'zgomot de impact elimină 12 mm de material sub șapă. Așa au arătat încercările laboratorului Kiwa din Germania.' },
-        { big: 'Priza', text: 'Cel mai slab punct al unui perete liniștit. O doză netratată slăbește toată izolarea fonică.' },
-      ],
-      en: [
-        { big: 'Silence under the floor', text: 'A layer under the screed protects you from footsteps upstairs. It goes in before the pour and residents never see it.' },
-        { big: '−24 dB', text: 'of impact noise is removed by 12 mm of material under the screed. That is what tests at the Kiwa lab in Germany showed.' },
-        { big: 'The socket', text: 'The weakest point of a quiet wall. An untreated socket box weakens the whole sound insulation.' },
-      ],
-    },
-    deck: { file: 'djofra-sonotiz-groian.pdf', mb: 3.9, lang: 'RO' },
-  },
-  {
-    match: [/гросу|гроссу|grosu/i],
-    company: 'Hype Project',
-    title: {
-      ru: 'Не просто м²: что на самом деле продаёт девелопер',
-      ro: 'Nu doar M²: ce vinde, de fapt, un dezvoltator',
-      en: 'Not just m²: what a developer really sells',
-    },
-    points: {
-      ru: [
-        { big: 'Не метры, а жизнь', text: 'Девелопер продаёт не квадратные метры, а то, как в них будут жить.' },
-        { big: 'Урок Румынии', text: 'Цена метра росла, а жить становилось неудобнее: из планировок исчезли кладовки и прихожие.' },
-        { big: 'Ключи, и ты дома', text: 'Квартира с готовым интерьером: въезжаешь в первый день, без ремонта и стресса.' },
-      ],
-      ro: [
-        { big: 'Nu metri, ci viață', text: 'Dezvoltatorul nu vinde metri pătrați, ci felul în care se va trăi în ei.' },
-        { big: 'Lecția României', text: 'Prețul metrului creștea, iar viața devenea mai incomodă: din planuri au dispărut cămara și holul.' },
-        { big: 'Cheia, și ești acasă', text: 'Apartament cu interior gata: te muți din prima zi, fără renovare și stres.' },
-      ],
-      en: [
-        { big: 'Not metres, but life', text: 'A developer sells not square metres but the way people will live in them.' },
-        { big: 'Romania’s lesson', text: 'The price per metre kept rising while life got less comfortable: storage and entrance halls vanished from the plans.' },
-        { big: 'Keys, and you’re home', text: 'An apartment with a finished interior: move in on day one, with no renovation and no stress.' },
-      ],
-    },
-    deck: { file: 'grosu-nu-doar-m2.pdf', mb: 4.3, lang: 'RO' },
+    deck: { file: 'razloga-arhitektura-glazami-biznesa.pdf', mb: 4, lang: 'RU' },
   },
   {
     match: [/бурунчук|burunciuc/i],
     company: 'Invest Moldova',
-    title: {
-      ru: 'Инвестиции в промышленную и туристическую недвижимость',
-      ro: 'Investiții în imobiliare industriale și turistice',
-      en: 'Investing in industrial and tourism real estate',
-    },
+    title: { ru: 'Инвестиции в промышленную и туристическую недвижимость', ro: 'Investiții în imobiliare industriale și turistice', en: 'Investing in industrial and tourism real estate' },
     points: {
       ru: [
         { big: '×2,3', text: 'Во столько вырос рынок архитектуры и инженерии в Молдове с 2020 года.' },
@@ -407,13 +290,147 @@ export const TALKS: Talk[] = [
     deck: { file: 'invest-moldova-burunciuc.pdf', mb: 2.8, lang: 'RO' },
   },
   {
+    match: [/волошин|voloshin|woloshin|voloșin/i],
+    company: 'Simpals · Woloshin Banya',
+    title: { ru: 'От пикселей к кирпичам: почему я инвестирую в офлайн', ro: 'De la pixeli la cărămizi: de ce investesc în offline', en: 'From pixels to bricks: why I invest in offline' },
+    points: {
+      ru: [
+        { big: 'Нет Ctrl+Z', text: 'В IT ошибку исправляет обновление. На стройке иногда приходится сносить стену.' },
+        { big: 'Офлайн ценнее', text: 'Чем больше мы живём в экранах, тем дороже стоят настоящие впечатления.' },
+        { big: 'Подпись и печать', text: 'Картинку заказчик теперь нарисует сам с помощью ИИ. От архитектора он ждёт решения лучше своего и ответственности за него.' },
+      ],
+      ro: [
+        { big: 'Fără Ctrl+Z', text: 'În IT greșeala o repară un update. Pe șantier uneori trebuie să dărâmi un perete.' },
+        { big: 'Offline-ul valorează mai mult', text: 'Cu cât trăim mai mult în ecrane, cu atât experiențele reale sunt mai prețioase.' },
+        { big: 'Semnătura și ștampila', text: 'Imaginea clientul o face acum singur, cu IA. De la arhitect așteaptă o soluție mai bună decât a sa și responsabilitate pentru ea.' },
+      ],
+      en: [
+        { big: 'No Ctrl+Z', text: 'In IT an update fixes a mistake. On a building site you sometimes have to knock down a wall.' },
+        { big: 'Offline is worth more', text: 'The more we live in screens, the more real experiences are worth.' },
+        { big: 'Signature and stamp', text: 'Clients can now make the pictures themselves with AI. From an architect they expect a better solution than their own, and responsibility for it.' },
+      ],
+    },
+    deck: { file: 'voloshin-ot-pikselei-k-kirpicham.pdf', mb: 7.4, lang: 'RU' },
+  },
+  {
+    match: [/гросу|гроссу|grosu/i],
+    company: 'Hype Project',
+    title: { ru: 'Не просто м²: что на самом деле продаёт девелопер', ro: 'Nu doar M²: ce vinde, de fapt, un dezvoltator', en: 'Not just m²: what a developer really sells' },
+    points: {
+      ru: [
+        { big: 'Не метры, а жизнь', text: 'Девелопер продаёт не квадратные метры, а то, как в них будут жить.' },
+        { big: 'Урок Румынии', text: 'Цена метра росла, а жить становилось неудобнее: из планировок исчезли кладовки и прихожие.' },
+        { big: 'Ключи, и ты дома', text: 'Квартира с готовым интерьером: въезжаешь в первый день, без ремонта и стресса.' },
+      ],
+      ro: [
+        { big: 'Nu metri, ci viață', text: 'Dezvoltatorul nu vinde metri pătrați, ci felul în care se va trăi în ei.' },
+        { big: 'Lecția României', text: 'Prețul metrului creștea, iar viața devenea mai incomodă: din planuri au dispărut cămara și holul.' },
+        { big: 'Cheia, și ești acasă', text: 'Apartament cu interior gata: te muți din prima zi, fără renovare și stres.' },
+      ],
+      en: [
+        { big: 'Not metres, but life', text: 'A developer sells not square metres but the way people will live in them.' },
+        { big: 'Romania’s lesson', text: 'The price per metre kept rising while life got less comfortable: storage and entrance halls vanished from the plans.' },
+        { big: 'Keys, and you’re home', text: 'An apartment with a finished interior: move in on day one, with no renovation and no stress.' },
+      ],
+    },
+    deck: { file: 'grosu-nu-doar-m2.pdf', mb: 4.3, lang: 'RO' },
+  },
+  {
+    match: [/гроян|groian/i],
+    company: 'DJOFRA-M · SONOTIZ',
+    title: { ru: 'Три места, где решается тишина в доме', ro: 'Trei locuri în care se decide liniștea', en: 'Three places where a home’s silence is decided' },
+    points: {
+      ru: [
+        { big: 'Тишина под полом', text: 'От шагов соседей сверху спасает слой под стяжкой. Его кладут до заливки, и жилец его никогда не увидит.' },
+        { big: '−24 дБ', text: 'ударного шума убирают 12 мм материала под стяжкой. Так показали испытания в лаборатории Kiwa в Германии.' },
+        { big: 'Розетка', text: 'Самое слабое место тихой стены. Подрозетник без обработки ослабляет всю звукоизоляцию.' },
+      ],
+      ro: [
+        { big: 'Liniștea de sub pardoseală', text: 'De pașii vecinilor de sus te salvează stratul de sub șapă. Se pune înainte de turnare, iar locatarul nu îl va vedea niciodată.' },
+        { big: '−24 dB', text: 'zgomot de impact elimină 12 mm de material sub șapă. Așa au arătat încercările laboratorului Kiwa din Germania.' },
+        { big: 'Priza', text: 'Cel mai slab punct al unui perete liniștit. O doză netratată slăbește toată izolarea fonică.' },
+      ],
+      en: [
+        { big: 'Silence under the floor', text: 'A layer under the screed protects you from footsteps upstairs. It goes in before the pour and residents never see it.' },
+        { big: '−24 dB', text: 'of impact noise is removed by 12 mm of material under the screed. That is what tests at the Kiwa lab in Germany showed.' },
+        { big: 'The socket', text: 'The weakest point of a quiet wall. An untreated socket box weakens the whole sound insulation.' },
+      ],
+    },
+    deck: { file: 'djofra-sonotiz-groian.pdf', mb: 3.9, lang: 'RO' },
+  },
+  {
+    match: [/мырза|mîrza|mirza|myrza|mârza/i],
+    company: 'LH47 ARCH',
+    title: { ru: 'Рупор: почему сильные голоса архитекторов звучат тихо', ro: 'Portavocea: de ce vocile puternice ale arhitecților se aud încet', en: 'The megaphone: why strong architects’ voices sound quiet' },
+    points: {
+      ru: [
+        { big: '74%', text: 'британских архитектурных бюро уже работают с ИИ. В 2024 году их было 41%. А где сейчас мы?' },
+        { big: '6 лет или 1 год', text: 'Столько уходит на новые навыки: в одиночку или вместе с коллегами.' },
+        { big: '1–2%', text: 'архитекторов доходят до своей архитектуры. Мечтаем о пятом этаже, а живём на первом.' },
+      ],
+      ro: [
+        { big: '74%', text: 'dintre birourile de arhitectură britanice lucrează deja cu IA. În 2024 erau 41%. Unde suntem noi?' },
+        { big: '6 ani sau 1 an', text: 'Atât durează competențele noi: de unul singur sau împreună cu colegii.' },
+        { big: '1–2%', text: 'dintre arhitecți ajung la propria arhitectură. Visăm la etajul cinci, dar trăim la primul.' },
+      ],
+      en: [
+        { big: '74%', text: 'of UK architecture practices already work with AI. In 2024 it was 41%. Where are we?' },
+        { big: '6 years or 1', text: 'That is how long new skills take: alone, or together with colleagues.' },
+        { big: '1–2%', text: 'of architects reach their own architecture. We dream of the fifth floor but live on the first.' },
+      ],
+    },
+    deck: { file: 'myrza-rupor.pdf', mb: 1.6, lang: 'RU' },
+  },
+  {
+    match: [/стоянов|stoianov|stoyanov/i],
+    company: 'QGROUP Technologies',
+    title: { ru: 'LED-экран как часть архитектуры', ro: 'Ecranul LED ca parte a arhitecturii', en: 'The LED screen as part of architecture' },
+    points: {
+      ru: [
+        { big: 'Статика проигрывает', text: 'Экран в фасаде меняет облик здания без ремонта и монтажа.' },
+        { big: '3 в 1', text: 'Экран информирует, создаёт образ здания и приносит доход.' },
+        { big: '4–6 месяцев', text: 'Столько окупается умная парковка на 100 мест.' },
+      ],
+      ro: [
+        { big: 'Statica pierde', text: 'Ecranul din fațadă schimbă imaginea clădirii fără renovare și montaj.' },
+        { big: '3 în 1', text: 'Ecranul informează, creează imaginea clădirii și aduce venit.' },
+        { big: '4–6 luni', text: 'Atât se recuperează o parcare inteligentă cu 100 de locuri.' },
+      ],
+      en: [
+        { big: 'Static loses', text: 'A facade screen changes the building’s look without renovation or installation.' },
+        { big: '3 in 1', text: 'The screen informs, shapes the building’s image and earns money.' },
+        { big: '4–6 months', text: 'That is the payback of a smart car park for 100 cars.' },
+      ],
+    },
+    deck: { file: 'qgroup-stoianov-led.pdf', mb: 3.4, lang: 'RU' },
+  },
+  {
+    match: [/папанаг|papanag/i],
+    company: 'QGroup',
+    title: { ru: 'Энергия как бизнес', ro: 'Energia ca afacere', en: 'Energy as a business' },
+    points: {
+      ru: [
+        { big: '75%', text: 'электричества Молдова покупает за границей. С 2027 года крупный бизнес выходит на свободный рынок.' },
+        { big: '0,69 лея', text: 'платит LOCAL за кВт·ч вместо 3,56. Собственная станция экономит сети 1,2 млн € в год.' },
+        { big: '700 млн €', text: 'Пока одни сомневаются, другие строят: столько вложено в новую энергетику Молдовы, и 99% этих денег от местных частных инвесторов.' },
+      ],
+      ro: [
+        { big: '75%', text: 'din electricitate Moldova o cumpără din afară. Din 2027 afacerile mari ies pe piața liberă.' },
+        { big: '0,69 lei', text: 'plătește LOCAL pe kWh în loc de 3,56. Propria centrală economisește rețelei 1,2 mil. € pe an.' },
+        { big: '700 mil. €', text: 'În timp ce unii se îndoiesc, alții construiesc: atât s-a investit în energia nouă a Moldovei, iar 99% sunt bani ai investitorilor privați locali.' },
+      ],
+      en: [
+        { big: '75%', text: 'of Moldova’s electricity is bought abroad. From 2027 big business moves to the free market.' },
+        { big: '0.69 lei', text: 'is what LOCAL pays per kWh instead of 3.56. Its own power plant saves the chain €1.2M a year.' },
+        { big: '€700M', text: 'While some doubt, others build: that is the investment in Moldova’s new energy, and 99% of it comes from local private investors.' },
+      ],
+    },
+    deck: { file: 'qgroup-papanaga-energia.pdf', mb: 3.9, lang: 'RU' },
+  },
+  {
     match: [/соломон|solomon/i, /бивол|bivol/i],
     company: 'Solomon',
-    title: {
-      ru: '5 решений, которые меняют город',
-      ro: '5 decizii care remodelează orașul',
-      en: '5 decisions that reshape the city',
-    },
+    title: { ru: '5 решений, которые меняют город', ro: '5 decizii care remodelează orașul', en: '5 decisions that reshape the city' },
     points: {
       ru: [
         { big: '48%', text: 'квартиры занимают гостиная и кухня. В привычной планировке около 22%.' },
@@ -437,13 +454,7 @@ export const TALKS: Talk[] = [
 
 /** Порядок — как номинации премии. Картинки: public/img/forum2026/w-<slug>.jpg и w-<slug>-full.jpg */
 export const WINNERS: Winner[] = [
-  {
-    slug: 'aurum-villa',
-    nomination: { ru: 'Архитектура частного дома', ro: 'Arhitectura casei private', en: 'Private house architecture' },
-    project: 'Aurum Villa',
-    authors: { ru: 'Алексей Гуртовой', ro: 'Alexei Gurtovoi', en: 'Alexei Gurtovoi' },
-    company: 'Gurt House',
-  },
+  { slug: 'aurum-villa', nomination: { ru: 'Архитектура частного дома', ro: 'Arhitectura casei private', en: 'Private house architecture' }, project: 'Aurum Villa', authors: { ru: 'Алексей Гуртовой', ro: 'Alexei Gurtovoi', en: 'Alexei Gurtovoi' }, company: 'Gurt House' },
   {
     slug: 'bloc-locativ-calarasi',
     nomination: { ru: 'Архитектура жилого комплекса', ro: 'Arhitectura complexului rezidențial', en: 'Residential complex architecture' },
@@ -451,50 +462,48 @@ export const WINNERS: Winner[] = [
     authors: { ru: 'Victor Burminschii, Sergiu Samosin, Catalin Saitan', ro: 'Victor Burminschii, Sergiu Samosin, Catalin Saitan', en: 'Victor Burminschii, Sergiu Samosin, Catalin Saitan' },
     company: 'VISARH Birou',
   },
-  {
-    slug: 'natural-harmony',
-    nomination: { ru: 'Интерьер жилого пространства', ro: 'Interiorul spațiului rezidențial', en: 'Residential interior' },
-    project: 'Natural Harmony',
-    authors: { ru: 'Диана Семенюк', ro: 'Diana Semeniuk', en: 'Diana Semeniuk' },
-    company: 'Hot Space Interior Studio',
-  },
-  {
-    slug: 'renee-urban',
-    nomination: { ru: 'Интерьер коммерческого пространства', ro: 'Interiorul spațiului comercial', en: 'Commercial interior' },
-    project: 'Renee Urban',
-    authors: { ru: 'Natalia Dulghier', ro: 'Natalia Dulghier', en: 'Natalia Dulghier' },
-    company: 'Art Büro Architecture & Interior Design',
-  },
-  {
-    slug: 'coexistence-garden',
-    nomination: { ru: 'Общественные пространства', ro: 'Spații publice', en: 'Public spaces' },
-    project: 'Coexistence Garden',
-    authors: { ru: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov', ro: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov', en: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov' },
-    company: 'Aranchii Architects',
-  },
-  {
-    slug: 'mediacenter-pin',
-    nomination: { ru: 'Умный дом', ro: 'Smart Home – Locuință inteligentă', en: 'Smart Home' },
-    project: 'Mediacenter PIN',
-    authors: { ru: 'Irina Cozlova, Vadim Dumbrava', ro: 'Irina Cozlova, Vadim Dumbrava', en: 'Irina Cozlova, Vadim Dumbrava' },
-    company: 'Lascont',
-  },
+  { slug: 'natural-harmony', nomination: { ru: 'Интерьер жилого пространства', ro: 'Interiorul spațiului rezidențial', en: 'Residential interior' }, project: 'Natural Harmony', authors: { ru: 'Диана Семенюк', ro: 'Diana Semeniuk', en: 'Diana Semeniuk' }, company: 'Hot Space Interior Studio' },
+  { slug: 'renee-urban', nomination: { ru: 'Интерьер коммерческого пространства', ro: 'Interiorul spațiului comercial', en: 'Commercial interior' }, project: 'Renee Urban', authors: { ru: 'Natalia Dulghier', ro: 'Natalia Dulghier', en: 'Natalia Dulghier' }, company: 'Art Büro Architecture & Interior Design' },
+  { slug: 'coexistence-garden', nomination: { ru: 'Общественные пространства', ro: 'Spații publice', en: 'Public spaces' }, project: 'Coexistence Garden', authors: { ru: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov', ro: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov', en: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov' }, company: 'Aranchii Architects' },
+  { slug: 'mediacenter-pin', nomination: { ru: 'Умный дом', ro: 'Smart Home – Locuință inteligentă', en: 'Smart Home' }, project: 'Mediacenter PIN', authors: { ru: 'Irina Cozlova, Vadim Dumbrava', ro: 'Irina Cozlova, Vadim Dumbrava', en: 'Irina Cozlova, Vadim Dumbrava' }, company: 'Lascont' },
   {
     slug: 'norway-ski-house',
-    nomination: {
-      ru: 'Устойчивое жильё с использованием экологичных материалов',
-      ro: 'Locuință sustenabilă din materiale ecologice',
-      en: 'Sustainable housing with eco-friendly materials',
-    },
+    nomination: { ru: 'Устойчивое жильё с использованием экологичных материалов', ro: 'Locuință sustenabilă din materiale ecologice', en: 'Sustainable housing with eco-friendly materials' },
     project: 'Norway Residential Ski House',
     authors: { ru: 'Sorin Olteanu, Alexandr Selemet', ro: 'Sorin Olteanu, Alexandr Selemet', en: 'Sorin Olteanu, Alexandr Selemet' },
     company: 'SOBA',
   },
-  {
-    slug: 'tekwill',
-    nomination: { ru: 'Студенческий конкурс', ro: 'Concursul studențesc', en: 'Student competition' },
-    project: 'Revitalizarea Centrului IT Multifuncțional Tekwill',
-    authors: { ru: 'Anastasia Cojocari-Goncear', ro: 'Anastasia Cojocari-Goncear', en: 'Anastasia Cojocari-Goncear' },
-    company: 'UTM',
-  },
+  { slug: 'tekwill', nomination: { ru: 'Студенческий конкурс', ro: 'Concursul studențesc', en: 'Student competition' }, project: 'Revitalizarea Centrului IT Multifuncțional Tekwill', authors: { ru: 'Anastasia Cojocari-Goncear', ro: 'Anastasia Cojocari-Goncear', en: 'Anastasia Cojocari-Goncear' }, company: 'UTM' },
+]
+
+/** Программа вечера 9 декабря 2026 — по печатной программе (A5, v3). */
+export type ProgItem = { time: string; kind: 'talk' | 'award' | 'event'; title: L3; sub?: L3 }
+
+const same = (s: string): L3 => ({ ru: s, ro: s, en: s })
+
+export const PROGRAM: ProgItem[] = [
+  { time: '16:00', kind: 'event', title: { ru: 'Сбор гостей, регистрация и welcome-кофе', ro: 'Sosirea oaspeților, înregistrare și welcome coffee', en: 'Arrival, registration and welcome coffee' } },
+  { time: '16:20', kind: 'event', title: { ru: 'Старт официальной части', ro: 'Începutul părții oficiale', en: 'Official opening' } },
+  { time: '16:30', kind: 'talk', title: { ru: 'Вячеслав Ионицэ', ro: 'Veaceslav Ioniță', en: 'Veaceslav Ioniță' }, sub: { ru: 'Доктор экономических наук', ro: 'Doctor în științe economice', en: 'Doctor of Economic Sciences' } },
+  { time: '16:50', kind: 'talk', title: { ru: 'Дмитрий Разлога', ro: 'Dmitri Razloga', en: 'Dmitry Razloga' }, sub: { ru: 'Основатель Imensitate, владелец сети JYSK, Bonus, Local', ro: 'Fondatorul Imensitate, proprietarul rețelei JYSK, Bonus, Local', en: 'Founder of Imensitate, owner of JYSK, Bonus and Local' } },
+  { time: '17:10', kind: 'award', title: { ru: 'Архитектура частного дома', ro: 'Arhitectura casei private', en: 'Private house architecture' }, sub: same('Decor Park, Eco Floor · Елена Брязгунова') },
+  { time: '17:15', kind: 'talk', title: { ru: 'Михай Бурунчук', ro: 'Mihai Burunciuc', en: 'Mihai Burunciuc' }, sub: { ru: 'Заместитель директора, Invest Moldova', ro: 'Director Adjunct, Invest Moldova', en: 'Deputy Director, Invest Moldova' } },
+  { time: '17:35', kind: 'talk', title: { ru: 'Дмитрий Волошин', ro: 'Dmitri Voloșin', en: 'Dmitry Voloshin' }, sub: { ru: 'Основатель Simpals, 999.md, Point.md и Woloshin Banya', ro: 'Fondatorul Simpals, 999.md, Point.md și Woloshin Banya', en: 'Founder of Simpals, 999.md, Point.md and Woloshin Banya' } },
+  { time: '17:55', kind: 'award', title: { ru: 'Общественные пространства', ro: 'Spații publice', en: 'Public spaces' }, sub: same('Art Granit · Marcel Vutcariov') },
+  { time: '18:00', kind: 'talk', title: { ru: 'Виктор Гросу', ro: 'Victor Grosu', en: 'Victor Grosu' }, sub: { ru: 'Архитектор и дизайнер интерьеров, основатель Hype Project', ro: 'Arhitect și designer de interior, fondatorul Hype Project', en: 'Architect and interior designer, founder of Hype Project' } },
+  { time: '18:15', kind: 'award', title: { ru: 'Интерьер жилого пространства', ro: 'Interiorul spațiului rezidențial', en: 'Residential interior' }, sub: { ru: 'Juliet Rose · Татьяна Кептя', ro: 'Juliet Rose · Tatiana Cheptea', en: 'Juliet Rose · Tatiana Cheptea' } },
+  { time: '18:20', kind: 'talk', title: { ru: 'Николай Гроян', ro: 'Nicolae Groian', en: 'Nicolae Groian' }, sub: { ru: 'Директор по развитию DJOFRA-M', ro: 'Director Dezvoltare DJOFRA-M', en: 'Development Director, DJOFRA-M' } },
+  { time: '18:30', kind: 'talk', title: { ru: 'Сергей Мырза', ro: 'Serghei Mîrza', en: 'Sergei Myrza' }, sub: { ru: 'Основатель международного архитектурного бюро LH47', ro: 'Fondatorul biroului internațional de arhitectură LH47', en: 'Founder of the international architecture bureau LH47' } },
+  { time: '18:50', kind: 'award', title: { ru: 'Интерьер коммерческого пространства', ro: 'Interiorul spațiului comercial', en: 'Commercial interior' }, sub: { ru: 'DEKADA · Анна Котеля', ro: 'DEKADA · Ana Cotelea', en: 'DEKADA · Ana Cotelea' } },
+  { time: '18:55', kind: 'talk', title: { ru: 'Виталий Стоянов', ro: 'Vitalie Stoianov', en: 'Vitalie Stoianov' }, sub: { ru: 'Руководитель направления LED, QGROUP', ro: 'Șef al direcției LED, QGROUP', en: 'Head of LED, QGROUP' } },
+  { time: '19:05', kind: 'talk', title: { ru: 'Владислав Папанага', ro: 'Vladislav Papanaga', en: 'Vladislav Papanaga' }, sub: { ru: 'Основатель и CEO QGROUP и VaraVara Aquacity', ro: 'Fondator și CEO QGROUP și VaraVara Aquacity', en: 'Founder and CEO of QGROUP and VaraVara Aquacity' } },
+  { time: '19:25', kind: 'award', title: { ru: 'Умный дом', ro: 'Smart Home', en: 'Smart Home' }, sub: { ru: 'Спецноминация QGROUP · Виталий Стоянов', ro: 'Nominalizare specială QGROUP · Vitalie Stoianov', en: 'QGROUP special award · Vitalie Stoianov' } },
+  { time: '19:30', kind: 'award', title: { ru: 'Устойчивое жильё с использованием экологичных материалов', ro: 'Locuință sustenabilă din materiale ecologice', en: 'Sustainable housing with eco-friendly materials' }, sub: { ru: 'Спецноминация QGROUP · Владислав Папанага', ro: 'Nominalizare specială QGROUP · Vladislav Papanaga', en: 'QGROUP special award · Vladislav Papanaga' } },
+  { time: '19:35', kind: 'talk', title: same('Alex Hardy'), sub: { ru: 'Вице-президент по продажам Binghatti, ОАЭ', ro: 'Vicepreședinte vânzări Binghatti, EAU', en: 'Vice President Sales, Binghatti, UAE' } },
+  { time: '19:55', kind: 'talk', title: { ru: 'Георгий Соломон, Александра Бивол', ro: 'Gheorghe Solomon, Alexandra Bivol', en: 'Gheorghe Solomon, Alexandra Bivol' }, sub: { ru: 'Директор и менеджер по продажам, Solomon Construct', ro: 'Director și manager de vânzări, Solomon Construct', en: 'Sales director and sales manager, Solomon Construct' } },
+  { time: '20:10', kind: 'award', title: { ru: 'Архитектура жилого комплекса', ro: 'Arhitectura complexului rezidențial', en: 'Residential complex architecture' }, sub: { ru: 'Solomon Construct · Георгий Соломон', ro: 'Solomon Construct · Gheorghe Solomon', en: 'Solomon Construct · Gheorghe Solomon' } },
+  { time: '20:15', kind: 'award', title: { ru: 'Студенческий конкурс', ro: 'Concursul studențesc', en: 'Student competition' }, sub: { ru: 'Solomon Construct · Георгий Соломон', ro: 'Solomon Construct · Gheorghe Solomon', en: 'Solomon Construct · Gheorghe Solomon' } },
+  { time: '20:20', kind: 'event', title: { ru: 'Розыгрыш подарка от THE ONE Private Concierge', ro: 'Tombola cu premiu de la THE ONE Private Concierge', en: 'Prize draw by THE ONE Private Concierge' }, sub: { ru: 'Мариана Чеботарь', ro: 'Mariana Ciobotari', en: 'Mariana Ciobotari' } },
+  { time: '20:25', kind: 'event', title: { ru: 'Благодарности партнёрам и общее фото', ro: 'Mulțumiri partenerilor și poza de grup', en: 'Thanks to partners and group photo' } },
+  { time: '20:30', kind: 'event', title: { ru: 'Нетворкинг и фуршет до 22:00', ro: 'Networking și bufet până la 22:00', en: 'Networking and buffet until 22:00' } },
 ]

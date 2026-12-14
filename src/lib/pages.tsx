@@ -61,6 +61,7 @@ export async function Award({ lang }: { lang: Lang }) {
         nominations={nominations}
         formOpen={g.formOpen !== false}
         formClosedText={inLang(g.formClosedText, lang) || t.aClosed}
+        results
       />
     </>
   )

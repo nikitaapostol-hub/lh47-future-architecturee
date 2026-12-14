@@ -15,8 +15,9 @@ import Preloader from './Preloader'
 import { speakerCards } from './am/speakers'
 import type { SpeakerCard, SpeakerIn } from './am/speakers'
 import { ForumPartners, SpeakerPhoto } from './ForumPage'
-import { RECAP, TALKS, WINNERS } from './forum/recap'
+import { PROGRAM, RECAP, TALKS } from './forum/recap'
 import type { Talk } from './forum/recap'
+import { BigHead, NextForum, WinnersSection } from './forum/Winners'
 
 type Props = { t: Dict; lang: Lang; speakers?: SpeakerIn[] }
 
@@ -34,18 +35,6 @@ function Corner({ color, size = 64 }: { color: string; size?: number }) {
       <span aria-hidden="true" style={{ position: 'absolute', right: 0, top: 0, zIndex: 1, width: size + 'px', height: '12px', background: color }} />
       <span aria-hidden="true" style={{ position: 'absolute', right: 0, top: 0, zIndex: 1, width: '12px', height: size + 'px', background: color }} />
     </>
-  )
-}
-
-/** Заголовок раздела в стиле блока «Победители»: по центру, крупно, капсом. */
-function BigHead({ id, title, label, dark }: { id: string; title: string; label?: string; dark?: boolean }) {
-  return (
-    <div className={'fr-bh' + (dark ? ' fr-bh--dark' : '')}>
-      {label && <div className="fr-bh__label">{label}</div>}
-      <h2 id={id} style={{ fontFamily: W }}>
-        {title}
-      </h2>
-    </div>
   )
 }
 
@@ -165,14 +154,7 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
   const join = path(lang, '/') + '#join'
 
   // выступление → спикеры с сайта (имя и фото — из админки)
-  const talks = useMemo(
-    () =>
-      TALKS.map((talk) => ({
-        talk,
-        people: talk.match.map((m) => cards.find((c) => m.test(c.name))).filter(Boolean) as SpeakerCard[],
-      })).filter((x) => x.people.length > 0),
-    [cards],
-  )
+  const talks = useMemo(() => TALKS.map((talk) => ({ talk, people: talk.match.map((m) => cards.find((c) => m.test(c.name))).filter(Boolean) as SpeakerCard[] })).filter((x) => x.people.length > 0), [cards])
 
   return (
     <div lang={lang} className="sel-orange fr-page" style={{ background: '#fff', color: '#000', overflowX: 'clip' }}>
@@ -235,31 +217,22 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
         {talks.length > 0 && <Talks items={talks} lang={lang} r={r} />}
 
         {/* ——— Победители премии ——— */}
-        <section id="winners" aria-labelledby="fr-winners" className="fr-win">
-          <div style={{ ...WRAP, position: 'relative' }}>
-            <div className="fr-win__head">
-              <BigHead id="fr-winners" title={r.winnersTitle2} label={r.winnersLabel} dark />
-              <a href={path(lang, '/award')} className="fr-win__more" style={{ fontFamily: W }}>
-                {r.winnersMore} <span aria-hidden="true">→</span>
-              </a>
-            </div>
-            <ol className="fr-win__grid">
-              {WINNERS.map((w, i) => (
-                <li key={w.slug} className="fr-win__item">
-                  <a href={`/img/forum2026/w-${w.slug}-full.jpg`} target="_blank" rel="noopener" aria-label={`${w.project} — ${r.open}`} className="fr-win__img">
-                    <img src={`/img/forum2026/w-${w.slug}.jpg`} alt={`${w.nomination[lang]}: ${w.project}`} loading="lazy" />
-                  </a>
-                  <div className="fr-win__cap">
-                    <span className="fr-win__no" style={{ fontFamily: W }}>
-                      {no2(i)}
-                    </span>
-                    <div>
-                      <div className="fr-win__nom">{w.nomination[lang]}</div>
-                      <h3 style={{ fontFamily: W }}>{w.project}</h3>
-                      <p>
-                        {w.authors[lang]} · {w.company}
-                      </p>
-                    </div>
+        <WinnersSection lang={lang} more={{ href: path(lang, '/award'), label: r.winnersMore }} />
+
+        {/* ——— Программа вечера ——— */}
+        <section id="program" aria-labelledby="fr-program" className="fr-prog">
+          <div style={WRAP}>
+            <BigHead id="fr-program" title={r.progTitle} label={r.progLabel} />
+            <ol className="fr-prog__list">
+              {PROGRAM.map((p, i) => (
+                <li key={i} className={'fr-prog__it fr-prog__it--' + p.kind}>
+                  <time className="fr-prog__time" style={{ fontFamily: W }}>
+                    {p.time}
+                  </time>
+                  <div className="fr-prog__what">
+                    {p.kind === 'award' && <span className="fr-prog__tag">{r.progAward}</span>}
+                    <b style={{ fontFamily: W }}>{p.title[lang]}</b>
+                    {p.sub && <span className="fr-prog__sub">{p.sub[lang]}</span>}
                   </div>
                 </li>
               ))}
@@ -281,19 +254,7 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
         <ForumPartners t={t} />
 
         {/* ——— Форум 2027 ——— */}
-        <section className="am-split" style={{ display: 'grid', background: '#1A52A0', color: '#fff' }}>
-          <div className="am-ar-fside" style={{ position: 'relative', minHeight: '100%', background: '#123C78', overflow: 'hidden' }}>
-            <img src="/img/il-facade.jpg" alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-          </div>
-          <div style={{ padding: 'clamp(40px,4.4vw,72px) max(clamp(20px,4vw,64px),calc((100vw - 1440px)/2 + 64px)) clamp(40px,4.4vw,72px) clamp(20px,4vw,64px)' }}>
-            <div style={{ ...CAP, color: '#C8D6EC' }}>{r.nextLabel}</div>
-            <h2 style={{ marginTop: '14px', maxWidth: '16ch', ...H2 }}>{r.nextTitle}</h2>
-            <p style={{ marginTop: '24px', maxWidth: '42ch', fontSize: 'clamp(18px,1.4vw,21px)', lineHeight: 1.5 }}>{r.nextText}</p>
-            <a href={join} className="hv-yellow" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '14px', minHeight: '56px', marginTop: '40px', padding: '0 28px', background: '#fff', color: '#000', fontFamily: W, fontWeight: 700, fontSize: '14px', textAlign: 'center', transition: 'background 200ms' }}>
-              {r.cta} <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </section>
+        <NextForum lang={lang} href={join} cta={r.cta} />
       </main>
 
       <Footer t={t} lang={lang} />

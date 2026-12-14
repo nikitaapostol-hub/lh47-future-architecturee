@@ -44,19 +44,19 @@ export const SEO_COPY: Record<SeoPage, Record<Lang, { title: string; description
   },
   '/award': {
     ru: {
-      title: 'Future Architecture Award 2026 — премия и студенческий конкурс',
+      title: 'Future Architecture Award 2026 — победители премии',
       description:
-        'Премия для архитекторов и дизайнеров и студенческий конкурс. Заявки до 7 декабря, победителей объявят 9 декабря на сцене Future Architecture Forum.',
+        'Победители премии Future Architecture Award 2026: лучшие проекты в архитектуре и дизайне интерьера и студенческий конкурс. Награды вручили 9 декабря на Future Architecture Forum.',
     },
     ro: {
-      title: 'Future Architecture Award 2026 — premiu și concurs studențesc',
+      title: 'Future Architecture Award 2026 — câștigătorii premiului',
       description:
-        'Premiu pentru arhitecți și designeri și un concurs studențesc. Cereri până pe 7 decembrie, câștigătorii vor fi anunțați pe 9 decembrie pe scena Future Architecture Forum.',
+        'Câștigătorii premiului Future Architecture Award 2026: cele mai bune proiecte de arhitectură și design interior și concursul studențesc. Premiile au fost înmânate pe 9 decembrie la Future Architecture Forum.',
     },
     en: {
-      title: 'Future Architecture Award 2026 — award and student competition',
+      title: 'Future Architecture Award 2026 — the winners',
       description:
-        'An award for architects and designers, plus a student competition. Applications until 7 December, winners announced on 9 December on stage at Future Architecture Forum.',
+        'Future Architecture Award 2026 winners: the best projects in architecture and interior design, plus the student competition. Awards presented on 9 December at Future Architecture Forum.',
     },
   },
 }
