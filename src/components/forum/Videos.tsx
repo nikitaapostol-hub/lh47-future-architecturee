@@ -32,14 +32,42 @@ export default function Videos({ lang }: { lang: Lang }) {
   const r = RECAP[lang]
   const [playing, setPlaying] = useState<number | null>(null)
   const [edge, setEdge] = useState({ start: true, end: false })
+  const [bar, setBar] = useState({ left: 0, width: 30 })
   const strip = useRef<HTMLUListElement>(null)
 
   const update = () => {
     const el = strip.current
-    if (!el) return
+    if (!el || !el.scrollWidth) return
     setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 })
+    setBar({ left: (el.scrollLeft / el.scrollWidth) * 100, width: (el.clientWidth / el.scrollWidth) * 100 })
   }
-  useEffect(update, [])
+  useEffect(() => {
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
+
+  const card = (c: Clip, i: number) => (
+    <>
+      <div className="fr-vid__frame">
+        {playing === i ? (
+          <video className="fr-vid__video" src={`${base}${c.f}.mp4`} poster={`${base}${c.f}.jpg`} controls autoPlay playsInline preload="auto" onEnded={() => setPlaying(null)} />
+        ) : (
+          <button type="button" className="fr-vid__poster" onClick={() => setPlaying(i)} aria-label={`${r.vidPlay}: ${c.title[lang]}`}>
+            <img src={`${base}${c.f}.jpg`} alt="" loading="lazy" decoding="async" />
+            <span className="fr-vid__play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22">
+                <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+              </svg>
+            </span>
+            <span className="fr-vid__dur">{c.dur}</span>
+          </button>
+        )}
+      </div>
+      <div className="fr-vid__title">{c.title[lang]}</div>
+    </>
+  )
+  const wideAt = CLIPS.findIndex((c) => c.wide)
 
   const scroll = (d: number) => {
     const el = strip.current
@@ -61,28 +89,20 @@ export default function Videos({ lang }: { lang: Lang }) {
           </button>
         </div>
       </div>
+      {/* на телефоне горизонтальный ролик стоит отдельно над лентой */}
+      {wideAt >= 0 && <div className="fr-wrap fr-vid__feature">{card(CLIPS[wideAt], wideAt + 100)}</div>}
       <ul className="fr-vid__strip" ref={strip} onScroll={update}>
         {CLIPS.map((c, i) => (
           <li key={c.f} className={'fr-vid__it' + (c.wide ? ' fr-vid__it--wide' : '')}>
-            <div className="fr-vid__frame">
-              {playing === i ? (
-                <video className="fr-vid__video" src={`${base}${c.f}.mp4`} poster={`${base}${c.f}.jpg`} controls autoPlay playsInline preload="auto" onEnded={() => setPlaying(null)} />
-              ) : (
-                <button type="button" className="fr-vid__poster" onClick={() => setPlaying(i)} aria-label={`${r.vidPlay}: ${c.title[lang]}`}>
-                  <img src={`${base}${c.f}.jpg`} alt="" loading="lazy" decoding="async" />
-                  <span className="fr-vid__play" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22">
-                      <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-                    </svg>
-                  </span>
-                  <span className="fr-vid__dur">{c.dur}</span>
-                </button>
-              )}
-            </div>
-            <div className="fr-vid__title">{c.title[lang]}</div>
+            {card(c, i)}
           </li>
         ))}
       </ul>
+      <div className="fr-wrap">
+        <div className="fr-vid__bar" aria-hidden="true">
+          <span style={{ left: `${bar.left}%`, width: `${bar.width}%` }} />
+        </div>
+      </div>
     </div>
   )
 }
