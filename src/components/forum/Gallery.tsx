@@ -10,6 +10,7 @@ import { PHOTOS, PHOTO_FOLDER } from './photos'
 import { RECAP } from './recap'
 import { BigHead } from './Winners'
 import Lightbox, { type LbItem } from './Lightbox'
+import Videos from './Videos'
 
 /* Шахматная мозаика: блок = одно крупное фото (2×2 клетки) и два маленьких столбиком.
    На компьютере в полосе два блока (6 колонок), на телефоне один (3 колонки).
@@ -117,10 +118,7 @@ export default function Gallery({ lang }: { lang: Lang }) {
       </div>
 
       <div className="fr-wrap">
-        <div className="fr-gal__video">
-          <span style={{ fontFamily: W }}>{r.galVideo}</span>
-          <b style={{ fontFamily: W }}>{r.soon}</b>
-        </div>
+        <Videos lang={lang} />
       </div>
 
       {open !== null && <Lightbox items={items} index={open} onIndex={setOpen} onClose={close} labels={{ close: r.galClose, prev: r.galPrev, next: r.galNext, download: r.galDownload, open: r.galOpen }} />}
