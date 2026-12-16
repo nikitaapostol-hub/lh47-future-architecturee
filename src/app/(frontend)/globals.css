@@ -2125,10 +2125,19 @@ button.fa-partners__tile {
 .fr-vid__feature {
   display: none;
 }
+.fr-vid__foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+.fr-vid__arrows--m {
+  display: none;
+}
 .fr-vid__bar {
   position: relative;
+  flex: 1;
   height: 2px;
-  margin-top: 24px;
   background: #e6e6e3;
   overflow: hidden;
 }
@@ -2149,6 +2158,12 @@ button.fa-partners__tile {
   }
   .fr-vid__head {
     font-size: 20px;
+  }
+  .fr-vid__arrows {
+    display: none;
+  }
+  .fr-vid__arrows--m {
+    display: flex;
   }
   .fr-vid__arrows button {
     width: 40px;

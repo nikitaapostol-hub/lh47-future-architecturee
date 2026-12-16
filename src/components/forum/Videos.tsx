@@ -68,6 +68,16 @@ export default function Videos({ lang }: { lang: Lang }) {
     </>
   )
   const wideAt = CLIPS.findIndex((c) => c.wide)
+  const arrows = (cls: string) => (
+    <div className={cls}>
+      <button type="button" onClick={() => scroll(-1)} disabled={edge.start} aria-label={r.vidPrev}>
+        ←
+      </button>
+      <button type="button" onClick={() => scroll(1)} disabled={edge.end} aria-label={r.vidNext}>
+        →
+      </button>
+    </div>
+  )
 
   const scroll = (d: number) => {
     const el = strip.current
@@ -80,14 +90,7 @@ export default function Videos({ lang }: { lang: Lang }) {
         <h3 className="fr-vid__head" style={{ fontFamily: W }}>
           {r.galVideo}
         </h3>
-        <div className="fr-vid__arrows">
-          <button type="button" onClick={() => scroll(-1)} disabled={edge.start} aria-label={r.vidPrev}>
-            ←
-          </button>
-          <button type="button" onClick={() => scroll(1)} disabled={edge.end} aria-label={r.vidNext}>
-            →
-          </button>
-        </div>
+        {arrows('fr-vid__arrows')}
       </div>
       {/* на телефоне горизонтальный ролик стоит отдельно над лентой */}
       {wideAt >= 0 && <div className="fr-wrap fr-vid__feature">{card(CLIPS[wideAt], wideAt + 100)}</div>}
@@ -99,8 +102,11 @@ export default function Videos({ lang }: { lang: Lang }) {
         ))}
       </ul>
       <div className="fr-wrap">
-        <div className="fr-vid__bar" aria-hidden="true">
-          <span style={{ left: `${bar.left}%`, width: `${bar.width}%` }} />
+        <div className="fr-vid__foot">
+          <div className="fr-vid__bar" aria-hidden="true">
+            <span style={{ left: `${bar.left}%`, width: `${bar.width}%` }} />
+          </div>
+          {arrows('fr-vid__arrows fr-vid__arrows--m')}
         </div>
       </div>
     </div>
