@@ -18,6 +18,7 @@ import { ForumPartners, SpeakerPhoto } from './ForumPage'
 import { RECAP, TALKS } from './forum/recap'
 import type { Talk } from './forum/recap'
 import { BigHead, NextForum, WinnersSection } from './forum/Winners'
+import Gallery from './forum/Gallery'
 
 type Props = { t: Dict; lang: Lang; speakers?: SpeakerIn[] }
 
@@ -219,15 +220,8 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
         {/* ——— Победители премии ——— */}
         <WinnersSection lang={lang} more={{ href: path(lang, '/award'), label: r.winnersMore }} />
 
-        {/* ——— Фото и видео: скоро ——— */}
-        <section id="media" aria-labelledby="fr-media" style={SEC}>
-          <div style={WRAP}>
-            <BigHead id="fr-media" title={r.mediaTitle} />
-            <p className="fr-soon" style={{ fontFamily: W }}>
-              {r.soon}
-            </p>
-          </div>
-        </section>
+        {/* ——— Фото с форума и видео (скоро) ——— */}
+        <Gallery lang={lang} />
 
         {/* ——— Партнёры ——— */}
         <ForumPartners t={t} />
