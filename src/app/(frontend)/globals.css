@@ -1686,24 +1686,6 @@ button.fa-partners__tile {
 .fr-gal {
   padding: clamp(64px, 7vw, 120px) 0;
 }
-.fr-gal__sub {
-  margin-top: 20px;
-  text-align: center;
-}
-.fr-gal__drive {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  border-bottom: 2px solid #e8461e;
-  padding-bottom: 2px;
-  transition: color 200ms;
-}
-.fr-gal__drive:hover,
-.fr-gal__drive:focus-visible {
-  color: #e8461e;
-}
 .fr-gal__grid {
   display: flex;
   flex-direction: column;
@@ -1919,4 +1901,22 @@ button.fa-partners__tile {
   .fr-lb__img {
     animation: none;
   }
+}
+
+.fr-gal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.fr-gal__more--line {
+  background: #fff;
+  color: #000;
+  box-shadow: inset 0 0 0 1px #000;
+}
+.fr-gal__more--line:hover,
+.fr-gal__more--line:focus-visible {
+  background: #e8461e;
+  color: #fff;
+  box-shadow: none;
 }

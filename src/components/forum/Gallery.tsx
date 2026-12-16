@@ -105,11 +105,6 @@ export default function Gallery({ lang }: { lang: Lang }) {
     <section id="media" aria-labelledby="fr-media" className="fr-gal">
       <div className="fr-wrap">
         <BigHead id="fr-media" title={r.mediaTitle} />
-        <p className="fr-gal__sub">
-          <a href={PHOTO_FOLDER} target="_blank" rel="noopener" className="fr-gal__drive">
-            {r.galDrive} <span aria-hidden="true">↗</span>
-          </a>
-        </p>
       </div>
 
       <div className="fr-gal__grid" ref={gridRef}>
@@ -145,15 +140,14 @@ export default function Gallery({ lang }: { lang: Lang }) {
           {visible.count} <i>/ {total}</i>
         </span>
         <div className="fr-gal__actions">
-          {visible.count < total ? (
+          {visible.count < total && (
             <button type="button" className="fr-gal__more" style={{ fontFamily: W }} onClick={() => setShown(visible.count + STEP)}>
               {r.galMore} <span aria-hidden="true">↓</span>
             </button>
-          ) : (
-            <a href={PHOTO_FOLDER} target="_blank" rel="noopener" className="fr-gal__more" style={{ fontFamily: W }}>
-              {r.galAll} <span aria-hidden="true">↗</span>
-            </a>
           )}
+          <a href={PHOTO_FOLDER} target="_blank" rel="noopener" className={'fr-gal__more' + (visible.count < total ? ' fr-gal__more--line' : '')} style={{ fontFamily: W }}>
+            {r.galAll} <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
 
