@@ -1,7 +1,7 @@
 'use client'
 
-/* Фото с форума: коллаж на всю ширину без обрезки (ряды подстраиваются под пропорции кадров),
-   кнопка «Смотреть ещё», просмотр на весь экран и ссылка на все оригиналы на Google Диске. */
+/* Фото с форума: шахматная мозаика на всю ширину, «Смотреть ещё»,
+   просмотр на весь экран со скачиванием и ссылка «Все фото» на папку с оригиналами. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Lang } from '@/i18n/links'
@@ -10,35 +10,46 @@ import { PHOTOS, PHOTO_FOLDER } from './photos'
 import { RECAP } from './recap'
 import { BigHead } from './Winners'
 
-const STEP = 12
-const GAP = 8
-
-/** Раскладка рядами: кадры в ряду одной высоты, ряд ровно на всю ширину, ничего не обрезается. */
-function layout(width: number) {
-  const target = width < 600 ? 130 : width < 1100 ? 210 : width < 1800 ? 280 : 340
-  const rows: { items: number[]; full: boolean }[] = []
-  let cur: number[] = []
-  let sum = 0
-  PHOTOS.forEach((p, i) => {
-    cur.push(i)
-    sum += p.w / p.h
-    if (sum * target + GAP * (cur.length - 1) >= width) {
-      rows.push({ items: cur, full: true })
-      cur = []
-      sum = 0
-    }
-  })
-  if (cur.length) rows.push({ items: cur, full: false })
-  return { rows, target }
-}
+/* Шахматная мозаика: блок = одно крупное фото (2×2 клетки) и два маленьких столбиком.
+   На компьютере в полосе два блока (6 колонок), на телефоне один (3 колонки).
+   Крупные фото чередуются слева и справа, как клетки на шахматной доске. */
+const BLOCK = 3
 const src = (f: string, large?: boolean) => `/img/forum2026/photos/${f}${large ? '-l' : ''}.jpg`
 const original = (dl: string) => `/img/forum2026/photos/full/${dl}`
+
+type Tile = { i: number; col: string; row: string; big: boolean }
+
+function mosaic(cols: 3 | 6) {
+  const perBand = cols === 6 ? 2 : 1
+  const bands: Tile[][] = []
+  let i = 0
+  for (let b = 0; i + BLOCK * perBand <= PHOTOS.length; b++) {
+    const r = 2 * b + 1
+    const band: Tile[] = []
+    for (let k = 0; k < perBand; k++) {
+      const c = 3 * k + 1
+      const bigLeft = (b + k) % 2 === 0
+      const bc = bigLeft ? c : c + 1
+      const sc = bigLeft ? c + 2 : c
+      band.push({ i: i++, col: `${bc} / span 2`, row: `${r} / span 2`, big: true })
+      band.push({ i: i++, col: `${sc}`, row: `${r}`, big: false })
+      band.push({ i: i++, col: `${sc}`, row: `${r + 1}`, big: false })
+    }
+    bands.push(band)
+  }
+  // оставшиеся кадры: ровная полоса на всю ширину
+  const rest = PHOTOS.slice(i).map((_, k) => i + k)
+  return { bands, rest }
+}
 
 export default function Gallery({ lang }: { lang: Lang }) {
   const r = RECAP[lang]
   const total = PHOTOS.length
-  const [shown, setShown] = useState(STEP)
   const [width, setWidth] = useState(1440)
+  const [open, setOpen] = useState<number | null>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const lastFocus = useRef<HTMLElement | null>(null)
+  const touch = useRef<number | null>(null)
   const gridRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -49,22 +60,13 @@ export default function Gallery({ lang }: { lang: Lang }) {
     return () => ro.disconnect()
   }, [])
 
-  const { rows, target } = useMemo(() => layout(width), [width])
-  // показываем целые ряды: столько, чтобы набралось не меньше `shown` кадров
-  const visible = useMemo(() => {
-    const out: typeof rows = []
-    let n = 0
-    for (const r of rows) {
-      if (n >= shown) break
-      out.push(r)
-      n += r.items.length
-    }
-    return { rows: out, count: n }
-  }, [rows, shown])
-  const [open, setOpen] = useState<number | null>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const lastFocus = useRef<HTMLElement | null>(null)
-  const touch = useRef<number | null>(null)
+  const cols: 3 | 6 = width < 700 ? 3 : 6
+  const { bands, rest } = useMemo(() => mosaic(cols), [cols])
+  const step = cols === 6 ? 2 : 4 // полос за раз: 12 фото
+  const [more, setMore] = useState(1) // сколько раз нажали «Смотреть ещё» + 1
+  const bandsShown = Math.min(bands.length, step * more)
+  const all = bandsShown >= bands.length
+  const count = bands.slice(0, bandsShown).reduce((t, b) => t + b.length, 0) + (all ? rest.length : 0)
 
   const go = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + total) % total)), [total])
   const close = useCallback(() => {
@@ -101,6 +103,22 @@ export default function Gallery({ lang }: { lang: Lang }) {
 
   const cur = open === null ? null : PHOTOS[open]
 
+  const thumb = (i: number, big?: boolean, style?: React.CSSProperties) => (
+    <button
+      key={PHOTOS[i].f}
+      type="button"
+      className={'fr-gal__btn' + (big ? ' fr-gal__btn--big' : '')}
+      style={style}
+      aria-label={`${r.galOpen} ${i + 1} / ${total}`}
+      onClick={(e) => {
+        lastFocus.current = e.currentTarget
+        setOpen(i)
+      }}
+    >
+      <img src={src(PHOTOS[i].f)} alt={`${r.galAlt} ${i + 1}`} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+    </button>
+  )
+
   return (
     <section id="media" aria-labelledby="fr-media" className="fr-gal">
       <div className="fr-wrap">
@@ -108,47 +126,24 @@ export default function Gallery({ lang }: { lang: Lang }) {
       </div>
 
       <div className="fr-gal__grid" ref={gridRef}>
-        {visible.rows.map((row, ri) => {
-          const sum = row.items.reduce((t, i) => t + PHOTOS[i].w / PHOTOS[i].h, 0)
-          return (
-            <div key={ri} className="fr-gal__row" style={row.full ? undefined : { maxWidth: Math.round(sum * target + GAP * (row.items.length - 1)) }}>
-              {row.items.map((i) => {
-                const p = PHOTOS[i]
-                return (
-                  <button
-                    key={p.f}
-                    type="button"
-                    className="fr-gal__btn"
-                    style={{ flex: `${(p.w / p.h).toFixed(4)} 1 0`, aspectRatio: `${p.w} / ${p.h}` }}
-                    aria-label={`${r.galOpen} ${i + 1} / ${total}`}
-                    onClick={(e) => {
-                      lastFocus.current = e.currentTarget
-                      setOpen(i)
-                    }}
-                  >
-                    <img src={src(p.f)} alt={`${r.galAlt} ${i + 1}`} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
-                  </button>
-                )
-              })}
-            </div>
-          )
-        })}
+        <div className="fr-gal__mosaic" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+          {bands.slice(0, bandsShown).map((band) => band.map((t) => thumb(t.i, t.big, { gridColumn: t.col, gridRow: t.row })))}
+        </div>
+        {all && rest.length > 0 && <div className="fr-gal__rest">{rest.map((i) => thumb(i))}</div>}
       </div>
 
       <div className="fr-wrap fr-gal__foot">
         <span className="fr-gal__count" style={{ fontFamily: W }}>
-          {visible.count} <i>/ {total}</i>
+          {count} <i>/ {total}</i>
         </span>
-        <div className="fr-gal__actions">
-          {visible.count < total && (
-            <button type="button" className="fr-gal__more" style={{ fontFamily: W }} onClick={() => setShown(visible.count + STEP)}>
-              {r.galMore} <span aria-hidden="true">↓</span>
-            </button>
-          )}
-          <a href={PHOTO_FOLDER} target="_blank" rel="noopener" className={'fr-gal__more' + (visible.count < total ? ' fr-gal__more--line' : '')} style={{ fontFamily: W }}>
-            {r.galAll} <span aria-hidden="true">↗</span>
-          </a>
-        </div>
+        {!all && (
+          <button type="button" className="fr-gal__link" style={{ fontFamily: W }} onClick={() => setMore((m) => m + 1)}>
+            {r.galMore} <span aria-hidden="true">↓</span>
+          </button>
+        )}
+        <a href={PHOTO_FOLDER} target="_blank" rel="noopener" className="fr-gal__link" style={{ fontFamily: W }}>
+          {r.galAll} <span aria-hidden="true">↗</span>
+        </a>
       </div>
 
       <div className="fr-wrap">
