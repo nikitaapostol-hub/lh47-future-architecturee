@@ -117,9 +117,7 @@ export default function Gallery({ lang }: { lang: Lang }) {
         </a>
       </div>
 
-      <div className="fr-wrap">
-        <Videos lang={lang} />
-      </div>
+      <Videos lang={lang} />
 
       {open !== null && <Lightbox items={items} index={open} onIndex={setOpen} onClose={close} labels={{ close: r.galClose, prev: r.galPrev, next: r.galNext, download: r.galDownload, open: r.galOpen }} />}
     </section>
