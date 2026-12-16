@@ -18,7 +18,7 @@ export type Talk = {
   deck?: { file: string; mb: number; lang: 'RU' | 'RO' | 'EN' }
 }
 
-export type Winner = { slug: string; nomination: L3; project: string; authors: L3; company: string }
+export type Winner = { slug: string; nomination: L3; project: string; authors: L3; company: string; site?: string }
 
 export const RECAP: Record<Lang, Record<string, string>> = {
   ru: {
@@ -60,6 +60,7 @@ export const RECAP: Record<Lang, Record<string, string>> = {
     galPrev: 'Предыдущее фото',
     galNext: 'Следующее фото',
     galVideo: 'Видео с форума',
+    winSite: 'Сайт',
     mediaText: 'Скоро опубликуем здесь.',
     photo: 'Фото',
     video: 'Видео',
@@ -128,6 +129,7 @@ export const RECAP: Record<Lang, Record<string, string>> = {
     galPrev: 'Fotografia anterioară',
     galNext: 'Fotografia următoare',
     galVideo: 'Video de la forum',
+    winSite: 'Site',
     mediaText: 'În curând le publicăm aici.',
     photo: 'Foto',
     video: 'Video',
@@ -196,6 +198,7 @@ export const RECAP: Record<Lang, Record<string, string>> = {
     galPrev: 'Previous photo',
     galNext: 'Next photo',
     galVideo: 'Videos from the forum',
+    winSite: 'Website',
     mediaText: 'Coming here soon.',
     photo: 'Photos',
     video: 'Videos',
@@ -473,7 +476,7 @@ export const WINNERS: Winner[] = [
   },
   { slug: 'natural-harmony', nomination: { ru: 'Интерьер жилого пространства', ro: 'Interiorul spațiului rezidențial', en: 'Residential interior' }, project: 'Natural Harmony', authors: { ru: 'Диана Семенюк', ro: 'Diana Semeniuk', en: 'Diana Semeniuk' }, company: 'Hot Space Interior Studio' },
   { slug: 'renee-urban', nomination: { ru: 'Интерьер коммерческого пространства', ro: 'Interiorul spațiului comercial', en: 'Commercial interior' }, project: 'Renee Urban', authors: { ru: 'Natalia Dulghier', ro: 'Natalia Dulghier', en: 'Natalia Dulghier' }, company: 'Art Büro Architecture & Interior Design' },
-  { slug: 'coexistence-garden', nomination: { ru: 'Общественные пространства', ro: 'Spații publice', en: 'Public spaces' }, project: 'Coexistence Garden', authors: { ru: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov', ro: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov', en: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov' }, company: 'Aranchii Architects' },
+  { slug: 'coexistence-garden', nomination: { ru: 'Общественные пространства', ro: 'Spații publice', en: 'Public spaces' }, project: 'Coexistence Garden', authors: { ru: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov', ro: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov', en: 'Dmytro Aranchii, Anhelina Hladushevska, Bohdan Hadzhylov' }, company: 'Aranchii Architects', site: 'https://aranchii.com' },
   { slug: 'mediacenter-pin', nomination: { ru: 'Умный дом', ro: 'Smart Home – Locuință inteligentă', en: 'Smart Home' }, project: 'Mediacenter PIN', authors: { ru: 'Irina Cozlova, Vadim Dumbrava', ro: 'Irina Cozlova, Vadim Dumbrava', en: 'Irina Cozlova, Vadim Dumbrava' }, company: 'Lascont' },
   {
     slug: 'norway-ski-house',
@@ -482,5 +485,5 @@ export const WINNERS: Winner[] = [
     authors: { ru: 'Sorin Olteanu, Alexandr Selemet', ro: 'Sorin Olteanu, Alexandr Selemet', en: 'Sorin Olteanu, Alexandr Selemet' },
     company: 'SOBA',
   },
-  { slug: 'tekwill', nomination: { ru: 'Студенческий конкурс', ro: 'Concursul studențesc', en: 'Student competition' }, project: 'Revitalizarea Centrului IT Multifuncțional Tekwill', authors: { ru: 'Anastasia Cojocari-Goncear', ro: 'Anastasia Cojocari-Goncear', en: 'Anastasia Cojocari-Goncear' }, company: 'UTM' },
+  { slug: 'tekwill', nomination: { ru: 'Студенческий конкурс', ro: 'Concursul studențesc', en: 'Student competition' }, project: 'Revitalizarea Centrului IT Multifuncțional Tekwill', authors: { ru: 'Anastasia Cojocari-Goncear', ro: 'Anastasia Cojocari-Goncear', en: 'Anastasia Cojocari-Goncear' }, company: 'UTM', site: 'https://utm.md' },
 ]

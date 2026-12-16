@@ -1,7 +1,11 @@
+'use client'
+
 /* Общие блоки итогов 2026: заголовок раздела, «Победители» и «До встречи в 2027».
    Используются на /forum (ForumRecap) и /award (AwardPage). */
 
+import { useState } from 'react'
 import type { Lang } from '@/i18n/links'
+import Lightbox from './Lightbox'
 import { W, no2 } from '../am/ui'
 import { RECAP, WINNERS } from './recap'
 
@@ -20,6 +24,28 @@ export function BigHead({ id, title, label, dark }: { id: string; title: string;
 /** Тёмный блок с победителями премии 2026. */
 export function WinnersSection({ lang, more }: { lang: Lang; more?: { href: string; label: string } }) {
   const r = RECAP[lang]
+  const [open, setOpen] = useState<number | null>(null)
+  const items = WINNERS.map((w) => ({
+    src: `/img/forum2026/w-${w.slug}-full.jpg`,
+    alt: `${w.nomination[lang]}: ${w.project}`,
+    caption: (
+      <>
+        <span className="fr-lb__nom">{w.nomination[lang]}</span>
+        <b style={{ fontFamily: W }}>{w.project}</b>
+        <span>
+          {w.authors[lang]} · {w.company}
+          {w.site && (
+            <>
+              {' · '}
+              <a href={w.site} target="_blank" rel="noopener">
+                {r.winSite} ↗
+              </a>
+            </>
+          )}
+        </span>
+      </>
+    ),
+  }))
   return (
     <section id="winners" aria-labelledby="fr-winners" className="fr-win">
       <div className="fr-wrap" style={{ position: 'relative' }}>
@@ -34,9 +60,9 @@ export function WinnersSection({ lang, more }: { lang: Lang; more?: { href: stri
         <ol className="fr-win__grid">
           {WINNERS.map((w, i) => (
             <li key={w.slug} id={'w-' + w.slug} className="fr-win__item">
-              <a href={`/img/forum2026/w-${w.slug}-full.jpg`} target="_blank" rel="noopener" aria-label={`${w.project}. ${r.open}`} className="fr-win__img">
+              <button type="button" onClick={() => setOpen(i)} aria-label={`${w.project}. ${r.open}`} className="fr-win__img">
                 <img src={`/img/forum2026/w-${w.slug}.jpg`} alt={`${w.nomination[lang]}: ${w.project}`} loading="lazy" />
-              </a>
+              </button>
               <div className="fr-win__cap">
                 <span className="fr-win__no" style={{ fontFamily: W }}>
                   {no2(i)}
@@ -47,12 +73,18 @@ export function WinnersSection({ lang, more }: { lang: Lang; more?: { href: stri
                   <p>
                     {w.authors[lang]} · {w.company}
                   </p>
+                  {w.site && (
+                    <a className="fr-win__site" href={w.site} target="_blank" rel="noopener">
+                      {r.winSite} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </li>
           ))}
         </ol>
       </div>
+      {open !== null && <Lightbox items={items} index={open} onIndex={setOpen} onClose={() => setOpen(null)} labels={{ close: r.galClose, prev: r.galPrev, next: r.galNext, download: r.galDownload, open: r.open }} />}
     </section>
   )
 }

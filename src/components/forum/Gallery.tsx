@@ -9,6 +9,7 @@ import { W } from '../am/ui'
 import { PHOTOS, PHOTO_FOLDER } from './photos'
 import { RECAP } from './recap'
 import { BigHead } from './Winners'
+import Lightbox, { type LbItem } from './Lightbox'
 
 /* Шахматная мозаика: блок = одно крупное фото (2×2 клетки) и два маленьких столбиком.
    На компьютере в полосе два блока (6 колонок), на телефоне один (3 колонки).
@@ -47,9 +48,7 @@ export default function Gallery({ lang }: { lang: Lang }) {
   const total = PHOTOS.length
   const [width, setWidth] = useState(1440)
   const [open, setOpen] = useState<number | null>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
   const lastFocus = useRef<HTMLElement | null>(null)
-  const touch = useRef<number | null>(null)
   const gridRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -68,40 +67,11 @@ export default function Gallery({ lang }: { lang: Lang }) {
   const all = bandsShown >= bands.length
   const count = bands.slice(0, bandsShown).reduce((t, b) => t + b.length, 0) + (all ? rest.length : 0)
 
-  const go = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + total) % total)), [total])
   const close = useCallback(() => {
     setOpen(null)
     lastFocus.current?.focus()
   }, [])
-
-  useEffect(() => {
-    if (open === null) return
-    const html = document.documentElement
-    const prev = html.style.overflow
-    html.style.overflow = 'hidden'
-    closeRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
-      if (e.key === 'ArrowRight') go(1)
-      if (e.key === 'ArrowLeft') go(-1)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      html.style.overflow = prev
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open, go, close])
-
-  // заранее подгружаем соседние кадры, чтобы листание было мгновенным
-  useEffect(() => {
-    if (open === null) return
-    for (const d of [1, -1]) {
-      const img = new Image()
-      img.src = src(PHOTOS[(open + d + total) % total].f, true)
-    }
-  }, [open, total])
-
-  const cur = open === null ? null : PHOTOS[open]
+  const items: LbItem[] = useMemo(() => PHOTOS.map((p, i) => ({ src: src(p.f, true), alt: `${r.galAlt} ${i + 1}`, w: p.w, h: p.h, download: { href: original(p.dl), name: p.dl } })), [r.galAlt])
 
   const thumb = (i: number, big?: boolean, style?: React.CSSProperties) => (
     <button
@@ -153,45 +123,7 @@ export default function Gallery({ lang }: { lang: Lang }) {
         </div>
       </div>
 
-      {cur && open !== null && (
-        <div
-          className="fr-lb"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${r.galOpen} ${open + 1} / ${total}`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) close()
-          }}
-          onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-          onTouchEnd={(e) => {
-            if (touch.current === null) return
-            const dx = e.changedTouches[0].clientX - touch.current
-            if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
-            touch.current = null
-          }}
-        >
-          <div className="fr-lb__bar">
-            <span className="fr-lb__no" style={{ fontFamily: W }}>
-              {String(open + 1).padStart(2, '0')} <i>/ {total}</i>
-            </span>
-            <div className="fr-lb__tools">
-              <a href={original(cur.dl)} className="fr-lb__dl" download={cur.dl}>
-                <span aria-hidden="true">↓</span> {r.galDownload}
-              </a>
-              <button ref={closeRef} type="button" className="fr-lb__x" aria-label={r.galClose} onClick={close}>
-                ×
-              </button>
-            </div>
-          </div>
-          <img key={cur.f} className="fr-lb__img" src={src(cur.f, true)} alt={`${r.galAlt} ${open + 1}`} width={cur.w} height={cur.h} onClick={() => go(1)} />
-          <button type="button" className="fr-lb__nav fr-lb__nav--prev" aria-label={r.galPrev} onClick={() => go(-1)}>
-            ←
-          </button>
-          <button type="button" className="fr-lb__nav fr-lb__nav--next" aria-label={r.galNext} onClick={() => go(1)}>
-            →
-          </button>
-        </div>
-      )}
+      {open !== null && <Lightbox items={items} index={open} onIndex={setOpen} onClose={close} labels={{ close: r.galClose, prev: r.galPrev, next: r.galNext, download: r.galDownload, open: r.galOpen }} />}
     </section>
   )
 }
