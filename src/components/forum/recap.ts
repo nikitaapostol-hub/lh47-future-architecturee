@@ -466,7 +466,7 @@ export const TALKS: Talk[] = [
 
 /** Порядок — как номинации премии. Картинки: public/img/forum2026/w-<slug>.jpg и w-<slug>-full.jpg */
 export const WINNERS: Winner[] = [
-  { slug: 'aurum-villa', nomination: { ru: 'Архитектура частного дома', ro: 'Arhitectura casei private', en: 'Private house architecture' }, project: 'Aurum Villa', authors: { ru: 'Алексей Гуртовой', ro: 'Alexei Gurtovoi', en: 'Alexei Gurtovoi' }, company: 'Gurt House' },
+  { slug: 'aurum-villa', nomination: { ru: 'Архитектура частного дома', ro: 'Arhitectura casei private', en: 'Private house architecture' }, project: 'Aurum Villa', authors: { ru: 'Алексей Гуртовой', ro: 'Alexei Gurtovoi', en: 'Alexei Gurtovoi' }, company: 'Gurt House', site: 'https://gurt-house.md' },
   {
     slug: 'bloc-locativ-calarasi',
     nomination: { ru: 'Архитектура жилого комплекса', ro: 'Arhitectura complexului rezidențial', en: 'Residential complex architecture' },
