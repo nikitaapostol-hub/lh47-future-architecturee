@@ -2148,3 +2148,52 @@ button.fa-partners__tile {
     margin: -26px 0 0 -26px;
   }
 }
+
+/* ——— сообщество: «Как вступить» по шагам ——— */
+.am-steps {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #000;
+}
+.am-steps li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid #dadad6;
+}
+.am-steps__no {
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #1a52a0;
+}
+.am-steps b {
+  display: block;
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.am-steps p {
+  margin-top: 6px;
+  max-width: 40ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #55554f;
+}
+.am-steps__pre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.am-steps__pre span {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: #e5d900;
+}

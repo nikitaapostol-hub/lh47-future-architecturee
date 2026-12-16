@@ -449,6 +449,29 @@ export const TALKS: Talk[] = [
     deck: { file: 'qgroup-papanaga-energia.pdf', mb: 3.9, lang: 'RU' },
   },
   {
+    match: [/харди|hardy/i],
+    company: 'Binghatti',
+    title: { ru: 'Архитектура, которая продаёт', ro: 'Arhitectura care vinde', en: 'Architecture that sells' },
+    points: {
+      ru: [
+        { big: 'Дизайн обогнал гигантов', text: 'В 2025 году Binghatti продал в Дубае больше, чем Emaar и Damac. Компания делает ставку на смелую архитектуру.' },
+        { big: 'Дом с именем Bugatti', text: 'Binghatti строит резиденции вместе с Bugatti, Mercedes-Benz и Jacob & Co. К проектам присоединились Неймар, Бензема и Андреа Бочелли.' },
+        { big: 'Всё в одних руках', text: 'Своё проектирование, производство, стройка и сервис после продажи. На счету компании больше 100 проектов и 20 000 переданных квартир.' },
+      ],
+      ro: [
+        { big: 'Designul a depășit giganții', text: 'În 2025 Binghatti a vândut în Dubai mai mult decât Emaar și Damac. Compania mizează pe o arhitectură îndrăzneață.' },
+        { big: 'O casă cu numele Bugatti', text: 'Binghatti construiește rezidențe împreună cu Bugatti, Mercedes-Benz și Jacob & Co. Proiectelor li s-au alăturat Neymar, Benzema și Andrea Bocelli.' },
+        { big: 'Totul într-o singură mână', text: 'Proiectare, producție, construcție și servicii după vânzare proprii. Compania are peste 100 de proiecte și 20 000 de apartamente predate.' },
+      ],
+      en: [
+        { big: 'Design outsold the giants', text: 'In 2025 Binghatti sold more in Dubai than Emaar and Damac. The company bets on bold architecture.' },
+        { big: 'A home named Bugatti', text: 'Binghatti builds residences with Bugatti, Mercedes-Benz and Jacob & Co. Neymar, Benzema and Andrea Bocelli have joined its projects.' },
+        { big: 'Everything in one hand', text: 'In-house design, manufacturing, construction and after-sales service. Over 100 projects and 20,000 homes handed over.' },
+      ],
+    },
+    deck: { file: 'binghatti-hardy-architecture-that-sells.pdf', mb: 9.3, lang: 'EN' },
+  },
+  {
     match: [/соломон|solomon/i, /бивол|bivol/i],
     company: 'Solomon',
     title: { ru: '5 решений, которые меняют город', ro: '5 decizii care remodelează orașul', en: '5 decisions that reshape the city' },

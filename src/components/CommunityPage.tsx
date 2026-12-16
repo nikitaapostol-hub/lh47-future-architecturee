@@ -118,6 +118,9 @@ export default function CommunityPage({ t, lang }: Props) {
   const compLabel = emp === 'company' ? t.hWhichCompany : t.hStudioName
   const compPh = emp === 'company' ? t.cCompanyName : t.hOptional
 
+  // предпродажа действует до Нового года
+  const presale = Date.now() < Date.UTC(2026, 11, 31, 22)
+
   return (
     <div lang={lang} className="sel-blue" style={{ background: '#fff', color: '#000', overflowX: 'clip' }}>
       <Preloader label={t.cNavCommunity} accent="#1A52A0" />
@@ -245,18 +248,33 @@ export default function CommunityPage({ t, lang }: Props) {
         <section id="join" style={{ background: '#F3F3F1', padding: 'clamp(48px,5vw,88px) 0' }}>
           <div className="am-split" style={{ ...WRAP, display: 'grid', gap: 'clamp(40px,6vw,112px)', alignItems: 'start' }}>
             <div>
-              <h2 style={{ ...H2, marginTop: 0 }}>{t.hJoinTitle}</h2>
-              <p style={{ marginTop: '24px', maxWidth: '42ch', fontSize: '17px', lineHeight: 1.6, color: '#3A3A37' }}>{t.hJoinText}</p>
-              <div style={{ marginTop: '40px', borderTop: '1px solid #000' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', padding: '16px 0', borderBottom: '1px solid #DADAD6', fontSize: '15px' }}>
-                  <span style={{ color: '#55554F' }}>{t.hResidents}</span>
-                  <span style={{ textAlign: 'right' }}>{t.hResidentsTitle}</span>
+              <h2 style={{ ...H2, marginTop: 0 }}>{t.hJoinHow}</h2>
+              <p style={{ marginTop: '20px', maxWidth: '42ch', fontSize: '17px', lineHeight: 1.6, color: '#3A3A37' }}>{t.hJoinLead}</p>
+              <ol className="am-steps">
+                {(
+                  [
+                    [t.hJoinStep1T, t.hJoinStep1],
+                    [t.hJoinStep2T, t.hJoinStep2],
+                    [t.hJoinStep3T, t.hJoinStep3],
+                  ] as const
+                ).map(([title, text], i) => (
+                  <li key={i}>
+                    <span className="am-steps__no" style={{ fontFamily: W }}>
+                      {no2(i)}
+                    </span>
+                    <div>
+                      <b style={{ fontFamily: W }}>{title}</b>
+                      <p>{text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              {presale && (
+                <div className="am-steps__pre">
+                  <span aria-hidden="true" />
+                  {t.hJoinPresale}
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', padding: '16px 0', borderBottom: '1px solid #DADAD6', fontSize: '15px' }}>
-                  <span style={{ color: '#55554F' }}>{t.hPartners}</span>
-                  <span style={{ textAlign: 'right' }}>{t.hPartnersShort}</span>
-                </div>
-              </div>
+              )}
             </div>
             <div style={{ position: 'relative', background: '#fff', padding: 'clamp(24px,3.4vw,56px)' }}>
               <span aria-hidden="true" style={{ position: 'absolute', right: 0, top: 0, width: '64px', height: '12px', background: '#1A52A0' }} />
