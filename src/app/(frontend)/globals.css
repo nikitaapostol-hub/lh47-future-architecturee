@@ -1684,7 +1684,6 @@ button.fa-partners__tile {
 
 /* ——— /forum: фото с форума (Gallery.tsx) ——— */
 .fr-gal {
-  --row: 150px;
   padding: clamp(64px, 7vw, 120px) 0;
 }
 .fr-gal__sub {
@@ -1707,19 +1706,15 @@ button.fa-partners__tile {
 }
 .fr-gal__grid {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: clamp(32px, 4vw, 56px) 0 0;
-  padding: 0 6px;
-  list-style: none;
+  flex-direction: column;
+  gap: 8px;
+  margin: clamp(32px, 4vw, 56px) 8px 0;
 }
-.fr-gal__grid::after {
-  content: '';
-  flex-grow: 999999;
-}
-.fr-gal__it {
-  position: relative;
-  min-width: 0;
+.fr-gal__row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin: 0 auto;
   animation: fr-gal-in 500ms ease both;
 }
 @keyframes fr-gal-in {
@@ -1733,15 +1728,12 @@ button.fa-partners__tile {
 .fr-gal__btn {
   position: relative;
   display: block;
-  width: 100%;
+  min-width: 0;
   padding: 0;
   border: 0;
   background: #ecebe8;
   cursor: zoom-in;
   overflow: hidden;
-}
-.fr-gal__btn i {
-  display: block;
 }
 .fr-gal__btn img {
   position: absolute;
@@ -1814,26 +1806,6 @@ button.fa-partners__tile {
   letter-spacing: 0.08em;
   color: #e8461e;
 }
-@media (min-width: 600px) {
-  .fr-gal {
-    --row: 210px;
-  }
-}
-@media (min-width: 1100px) {
-  .fr-gal {
-    --row: 270px;
-  }
-  .fr-gal__grid {
-    gap: 8px;
-    padding: 0 8px;
-  }
-}
-@media (min-width: 1800px) {
-  .fr-gal {
-    --row: 340px;
-  }
-}
-
 /* просмотр фото на весь экран */
 .fr-lb {
   position: fixed;
@@ -1942,7 +1914,7 @@ button.fa-partners__tile {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fr-gal__it,
+  .fr-gal__row,
   .fr-lb,
   .fr-lb__img {
     animation: none;

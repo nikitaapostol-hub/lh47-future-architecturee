@@ -3,7 +3,7 @@
 /* Фото с форума: коллаж на всю ширину без обрезки (ряды подстраиваются под пропорции кадров),
    кнопка «Смотреть ещё», просмотр на весь экран и ссылка на все оригиналы на Google Диске. */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Lang } from '@/i18n/links'
 import { W } from '../am/ui'
 import { PHOTOS, PHOTO_FOLDER } from './photos'
@@ -11,6 +11,26 @@ import { RECAP } from './recap'
 import { BigHead } from './Winners'
 
 const STEP = 12
+const GAP = 8
+
+/** Раскладка рядами: кадры в ряду одной высоты, ряд ровно на всю ширину, ничего не обрезается. */
+function layout(width: number) {
+  const target = width < 600 ? 130 : width < 1100 ? 210 : width < 1800 ? 280 : 340
+  const rows: { items: number[]; full: boolean }[] = []
+  let cur: number[] = []
+  let sum = 0
+  PHOTOS.forEach((p, i) => {
+    cur.push(i)
+    sum += p.w / p.h
+    if (sum * target + GAP * (cur.length - 1) >= width) {
+      rows.push({ items: cur, full: true })
+      cur = []
+      sum = 0
+    }
+  })
+  if (cur.length) rows.push({ items: cur, full: false })
+  return { rows, target }
+}
 const src = (f: string, large?: boolean) => `/img/forum2026/photos/${f}${large ? '-l' : ''}.jpg`
 const original = (dl: string) => `/img/forum2026/photos/full/${dl}`
 
@@ -18,6 +38,29 @@ export default function Gallery({ lang }: { lang: Lang }) {
   const r = RECAP[lang]
   const total = PHOTOS.length
   const [shown, setShown] = useState(STEP)
+  const [width, setWidth] = useState(1440)
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = gridRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setWidth(Math.round(e.contentRect.width)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const { rows, target } = useMemo(() => layout(width), [width])
+  // показываем целые ряды: столько, чтобы набралось не меньше `shown` кадров
+  const visible = useMemo(() => {
+    const out: typeof rows = []
+    let n = 0
+    for (const r of rows) {
+      if (n >= shown) break
+      out.push(r)
+      n += r.items.length
+    }
+    return { rows: out, count: n }
+  }, [rows, shown])
   const [open, setOpen] = useState<number | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const lastFocus = useRef<HTMLElement | null>(null)
@@ -69,32 +112,41 @@ export default function Gallery({ lang }: { lang: Lang }) {
         </p>
       </div>
 
-      <ul className="fr-gal__grid">
-        {PHOTOS.slice(0, shown).map((p, i) => (
-          <li key={p.f} className="fr-gal__it" style={{ flexGrow: Math.round((p.w / p.h) * 100), flexBasis: `calc(var(--row) * ${(p.w / p.h).toFixed(3)})` }}>
-            <button
-              type="button"
-              className="fr-gal__btn"
-              aria-label={`${r.galOpen} ${i + 1} / ${total}`}
-              onClick={(e) => {
-                lastFocus.current = e.currentTarget
-                setOpen(i)
-              }}
-            >
-              <i style={{ paddingBottom: `${((p.h / p.w) * 100).toFixed(3)}%` }} />
-              <img src={src(p.f)} alt={`${r.galAlt} ${i + 1}`} loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="fr-gal__grid" ref={gridRef}>
+        {visible.rows.map((row, ri) => {
+          const sum = row.items.reduce((t, i) => t + PHOTOS[i].w / PHOTOS[i].h, 0)
+          return (
+            <div key={ri} className="fr-gal__row" style={row.full ? undefined : { maxWidth: Math.round(sum * target + GAP * (row.items.length - 1)) }}>
+              {row.items.map((i) => {
+                const p = PHOTOS[i]
+                return (
+                  <button
+                    key={p.f}
+                    type="button"
+                    className="fr-gal__btn"
+                    style={{ flex: `${(p.w / p.h).toFixed(4)} 1 0`, aspectRatio: `${p.w} / ${p.h}` }}
+                    aria-label={`${r.galOpen} ${i + 1} / ${total}`}
+                    onClick={(e) => {
+                      lastFocus.current = e.currentTarget
+                      setOpen(i)
+                    }}
+                  >
+                    <img src={src(p.f)} alt={`${r.galAlt} ${i + 1}`} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+                  </button>
+                )
+              })}
+            </div>
+          )
+        })}
+      </div>
 
       <div className="fr-wrap fr-gal__foot">
         <span className="fr-gal__count" style={{ fontFamily: W }}>
-          {Math.min(shown, total)} <i>/ {total}</i>
+          {visible.count} <i>/ {total}</i>
         </span>
         <div className="fr-gal__actions">
-          {shown < total ? (
-            <button type="button" className="fr-gal__more" style={{ fontFamily: W }} onClick={() => setShown((s) => Math.min(s + STEP, total))}>
+          {visible.count < total ? (
+            <button type="button" className="fr-gal__more" style={{ fontFamily: W }} onClick={() => setShown(visible.count + STEP)}>
               {r.galMore} <span aria-hidden="true">↓</span>
             </button>
           ) : (
