@@ -19,7 +19,6 @@ const CLIPS: Clip[] = [
   { f: 'forum-highlights', title: same('Solomon Construct'), dur: '1:22', wide: true },
   { f: 'forum-interviews', title: { ru: 'Интервью с форума', ro: 'Interviuri de la forum', en: 'Interviews' }, dur: '0:37' },
   { f: 'forum-guests-2', title: { ru: 'Атмосфера вечера', ro: 'Atmosfera serii', en: 'The evening' }, dur: '0:23' },
-  { f: 'perfectum', title: same('Perfectum Module'), dur: '0:14' },
   { f: 'outdoor', title: same('Outdoor'), dur: '0:16' },
   { f: 'showroom', title: same('Showroom'), dur: '0:16' },
   { f: 'dekada', title: same('Dekada'), dur: '0:21' },
