@@ -2275,10 +2275,9 @@ button.fa-partners__tile {
 }
 .fg-hero__row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 40px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
   margin-top: clamp(20px, 2.4vw, 36px);
   padding-bottom: clamp(20px, 2vw, 28px);
   border-bottom: 1px solid #e6e6e3;
@@ -2295,9 +2294,9 @@ button.fa-partners__tile {
 }
 .fg-meta {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 24px;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -2305,7 +2304,7 @@ button.fa-partners__tile {
   color: #55554f;
 }
 .fg-meta span + span {
-  font-size: clamp(18px, 1.6vw, 24px);
+  font-size: clamp(16px, 1.4vw, 20px);
   letter-spacing: -0.01em;
   text-transform: none;
   color: #000;
@@ -2395,9 +2394,6 @@ button.fa-partners__tile {
   color: #b4b4b0;
 }
 @media (max-width: 699px) {
-  .fg-meta {
-    align-items: flex-start;
-  }
   .fg-tab {
     flex: 1 1 0;
     justify-content: center;
