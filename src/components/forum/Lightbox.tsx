@@ -72,8 +72,8 @@ export default function Lightbox({ items, index, onIndex, onClose, labels, tools
         <div className="fr-lb__tools">
           {tools}
           {cur.download && (
-            <a href={cur.download.href} className="fr-lb__dl" download={cur.download.name}>
-              <span aria-hidden="true">↓</span> {labels.download}
+            <a href={cur.download.href} className="fr-lb__dl" download={cur.download.name} aria-label={labels.download}>
+              <span aria-hidden="true">↓</span> <span className="fr-lb__lbl">{labels.download}</span>
             </a>
           )}
           <button ref={closeRef} type="button" className="fr-lb__x" aria-label={labels.close} onClick={onClose}>

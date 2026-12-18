@@ -2400,3 +2400,22 @@ button.fa-partners__tile {
     padding: 0 10px;
   }
 }
+button.fr-lb__dl {
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.fr-lb__no {
+  white-space: nowrap;
+}
+@media (max-width: 599px) {
+  .fr-lb__lbl {
+    display: none;
+  }
+  .fr-lb__dl {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+    font-size: 16px;
+  }
+}

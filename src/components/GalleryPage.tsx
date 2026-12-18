@@ -195,8 +195,8 @@ export default function GalleryPage({ t, lang }: { t: Dict; lang: Lang }) {
           onClose={close}
           labels={{ close: r.galClose, prev: r.galPrev, next: r.galNext, download: r.galDownload, open: r.galOpen }}
           tools={
-            <button type="button" className="fr-lb__dl" onClick={share}>
-              <span aria-hidden="true">↗</span> {copied ? r.gCopied : r.gShare}
+            <button type="button" className="fr-lb__dl" onClick={share} aria-label={copied ? r.gCopied : r.gShare}>
+              <span aria-hidden="true">↗</span> <span className="fr-lb__lbl">{copied ? r.gCopied : r.gShare}</span>
             </button>
           }
         />
