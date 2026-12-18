@@ -4,6 +4,7 @@ import CommunityPage from '@/components/CommunityPage'
 import ForumRecap from '@/components/ForumRecap'
 import AwardPage from '@/components/AwardPage'
 import ThanksPage from '@/components/ThanksPage'
+import GalleryPage from '@/components/GalleryPage'
 import { getGlobal } from '@/lib/settings'
 import { texts } from '@/lib/content'
 import { inLang } from '@/cms/build'
@@ -76,4 +77,11 @@ export async function Thanks({ lang }: { lang: Lang }) {
   const out: Record<string, string> = {}
   for (const k in t) if (k[0] === 'c' || keep.includes(k)) out[k] = (t as any)[k]
   return <ThanksPage t={out as any} lang={lang} />
+}
+
+/** Галерея форума 2026 — все фото. */
+export async function Gallery({ lang }: { lang: Lang }) {
+  const g: any = await getGlobal('forum')
+  const t = await texts('forum', lang, g)
+  return <GalleryPage t={t} lang={lang} />
 }

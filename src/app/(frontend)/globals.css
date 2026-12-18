@@ -2244,3 +2244,163 @@ button.fa-partners__tile {
   height: 12px;
   background: #e5d900;
 }
+
+/* ——— Галерея форума 2026 (/forum/gallery) ——— */
+.fr-gal__link--all {
+  color: #e8461e;
+  border-color: #e8461e;
+}
+.fr-gal__link--all:hover,
+.fr-gal__link--all:focus-visible {
+  color: #000;
+  border-color: #000;
+}
+.fg-hero {
+  padding: clamp(28px, 3.4vw, 48px) 0 clamp(20px, 2vw, 28px);
+}
+.fg-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #55554f;
+  transition: color 200ms;
+}
+.fg-back:hover,
+.fg-back:focus-visible {
+  color: #e8461e;
+}
+.fg-hero__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-top: clamp(20px, 2.4vw, 36px);
+  padding-bottom: clamp(20px, 2vw, 28px);
+  border-bottom: 1px solid #e6e6e3;
+}
+.fg-h1 {
+  font-weight: 800;
+  font-size: clamp(36px, 5.6vw, 88px);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+.fg-h1 span {
+  color: #e8461e;
+}
+.fg-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #55554f;
+}
+.fg-meta span + span {
+  font-size: clamp(18px, 1.6vw, 24px);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: #000;
+}
+.fg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: clamp(18px, 2vw, 24px);
+}
+.fg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 200ms, color 200ms, border-color 200ms;
+}
+.fg-tab i {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 12px;
+  color: #8a8a84;
+  transition: color 200ms;
+}
+.fg-tab:hover,
+.fg-tab:focus-visible {
+  border-color: #e8461e;
+  color: #e8461e;
+}
+.fg-tab.is-on {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+.fg-tab.is-on i {
+  color: #e8461e;
+}
+.fg-body {
+  padding: 0 clamp(6px, 1vw, 16px) clamp(48px, 5vw, 80px);
+}
+.fg-grid {
+  min-height: 60vh;
+}
+.fg-row {
+  display: flex;
+}
+.fg-ph {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #f3f3f1;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.fg-ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 300ms;
+}
+.fg-ph:hover img,
+.fg-ph:focus-visible img {
+  transform: scale(1.035);
+}
+.fg-ph:focus-visible {
+  outline: 3px solid #e8461e;
+  outline-offset: -3px;
+}
+.fg-more {
+  padding-top: clamp(20px, 2vw, 28px);
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+.fg-more i {
+  font-style: normal;
+  color: #b4b4b0;
+}
+@media (max-width: 699px) {
+  .fg-meta {
+    align-items: flex-start;
+  }
+  .fg-tab {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 0 10px;
+  }
+}

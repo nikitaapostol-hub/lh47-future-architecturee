@@ -8,7 +8,7 @@ import { W } from '../am/ui'
 export type LbItem = { src: string; alt: string; w?: number; h?: number; download?: { href: string; name: string }; caption?: ReactNode }
 export type LbLabels = { close: string; prev: string; next: string; download: string; open: string }
 
-export default function Lightbox({ items, index, onIndex, onClose, labels }: { items: LbItem[]; index: number; onIndex: (i: number) => void; onClose: () => void; labels: LbLabels }) {
+export default function Lightbox({ items, index, onIndex, onClose, labels, tools }: { items: LbItem[]; index: number; onIndex: (i: number) => void; onClose: () => void; labels: LbLabels; tools?: ReactNode }) {
   const total = items.length
   const cur = items[index]
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -70,6 +70,7 @@ export default function Lightbox({ items, index, onIndex, onClose, labels }: { i
           )}
         </span>
         <div className="fr-lb__tools">
+          {tools}
           {cur.download && (
             <a href={cur.download.href} className="fr-lb__dl" download={cur.download.name}>
               <span aria-hidden="true">↓</span> {labels.download}

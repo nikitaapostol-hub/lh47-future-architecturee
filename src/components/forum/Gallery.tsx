@@ -6,7 +6,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Lang } from '@/i18n/links'
 import { W } from '../am/ui'
-import { PHOTOS, PHOTO_FOLDER } from './photos'
+import { PHOTOS } from './photos'
+import { path } from '@/i18n/links'
 import { RECAP } from './recap'
 import { BigHead } from './Winners'
 import Lightbox, { type LbItem } from './Lightbox'
@@ -112,8 +113,8 @@ export default function Gallery({ lang }: { lang: Lang }) {
             {r.galMore} <span aria-hidden="true">↓</span>
           </button>
         )}
-        <a href={PHOTO_FOLDER} target="_blank" rel="noopener" className="fr-gal__link" style={{ fontFamily: W }}>
-          {r.galAll} <span aria-hidden="true">↗</span>
+        <a href={path(lang, '/forum/gallery')} className="fr-gal__link fr-gal__link--all" style={{ fontFamily: W }}>
+          {r.gOpen} <span aria-hidden="true">→</span>
         </a>
       </div>
 

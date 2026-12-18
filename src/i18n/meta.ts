@@ -121,3 +121,47 @@ const THANKS: Record<Lang, string> = {
 export function thanksMeta(lang: Lang): Metadata {
   return { title: THANKS[lang], robots: { index: false, follow: false } }
 }
+
+const GALLERY: Record<Lang, { title: string; description: string }> = {
+  ru: {
+    title: 'Галерея Future Architecture Forum 2026 · все фото с форума',
+    description: 'Все фото с Future Architecture Forum 2026: форум и фотозона. Смотрите, листайте и скачивайте кадры в высоком качестве.',
+  },
+  ro: {
+    title: 'Galeria Future Architecture Forum 2026 · toate fotografiile',
+    description: 'Toate fotografiile de la Future Architecture Forum 2026: forum și photo zone. Priviți și descărcați cadrele la calitate înaltă.',
+  },
+  en: {
+    title: 'Future Architecture Forum 2026 gallery · all photos',
+    description: 'All photos from Future Architecture Forum 2026: the forum and the photo zone. Browse and download in high quality.',
+  },
+}
+
+/** Галерея форума 2026: все фото. */
+export function galleryMeta(lang: Lang): Metadata {
+  const c = GALLERY[lang]
+  const page = '/forum/gallery'
+  const image = SITE + '/img/forum2026/gallery-og.jpg'
+  return {
+    title: c.title,
+    description: c.description,
+    alternates: {
+      canonical: path(lang, page),
+      languages: {
+        ...Object.fromEntries(LANGS.map((l) => [l, path(l, page)])),
+        'x-default': path('ru', page),
+      },
+    },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
+    openGraph: {
+      type: 'website',
+      siteName: 'Future Architecture',
+      title: c.title,
+      description: c.description,
+      url: SITE + path(lang, page),
+      locale: OG_LOCALE[lang],
+      images: [{ url: image, width: 1200, height: 630, alt: c.title, type: 'image/jpeg' }],
+    },
+    twitter: { card: 'summary_large_image', title: c.title, description: c.description, images: [{ url: image, alt: c.title }] },
+  }
+}
