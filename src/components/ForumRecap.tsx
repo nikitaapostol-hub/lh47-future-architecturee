@@ -19,6 +19,7 @@ import { RECAP, TALKS } from './forum/recap'
 import type { Talk } from './forum/recap'
 import { BigHead, NextForum, WinnersSection } from './forum/Winners'
 import Gallery from './forum/Gallery'
+import { GAL_PREVIEW } from './forum/galleryCount'
 
 type Props = { t: Dict; lang: Lang; speakers?: SpeakerIn[] }
 
@@ -182,6 +183,10 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
               <p style={{ marginTop: '22px', maxWidth: '36ch', fontFamily: W, fontWeight: 700, fontSize: 'clamp(19px,1.6vw,24px)', lineHeight: 1.25, letterSpacing: '-.01em' }}>{r.lead}</p>
               <p style={{ marginTop: '12px', maxWidth: '50ch', fontSize: '16px', fontWeight: 500, lineHeight: 1.55 }}>{r.text}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '28px' }}>
+                <a href={path(lang, '/forum/gallery')} className="hv-black" style={{ ...BTN, background: '#fff', color: '#000' }}>
+                  {r.gHeroBtn}
+                  <span aria-hidden="true">→</span>
+                </a>
                 <a href="#winners" className="hv-white" style={BTN}>
                   {r.toWinners}
                 </a>
@@ -193,6 +198,20 @@ export default function ForumRecap({ t, lang, speakers }: Props) {
           </div>
           <div className="am-ar-f" style={{ position: 'relative', minHeight: '100%', background: '#F3F3F1', overflow: 'hidden' }}>
             <img src="/img/il-forum-hero.jpg" alt={r.heroAlt} fetchPriority="high" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'scaleX(-1)', objectFit: 'cover', display: 'block' }} />
+            <a href={path(lang, '/forum/gallery')} className="fr-galcard">
+              <span className="fr-galcard__ph" aria-hidden="true">
+                {GAL_PREVIEW.map((id) => (
+                  <img key={id} src={`/img/forum2026/gallery/${id}-t.webp`} alt="" loading="lazy" />
+                ))}
+              </span>
+              <span className="fr-galcard__txt" style={{ fontFamily: W }}>
+                <b>{r.gTitle}</b>
+                <span>{r.gSee}</span>
+              </span>
+              <span className="fr-galcard__go" aria-hidden="true">
+                →
+              </span>
+            </a>
           </div>
         </section>
 

@@ -8,7 +8,7 @@ import { W } from '../am/ui'
 export type LbItem = { src: string; alt: string; w?: number; h?: number; download?: { href: string; name: string }; caption?: ReactNode }
 export type LbLabels = { close: string; prev: string; next: string; download: string; open: string }
 
-export default function Lightbox({ items, index, onIndex, onClose, labels, tools }: { items: LbItem[]; index: number; onIndex: (i: number) => void; onClose: () => void; labels: LbLabels; tools?: ReactNode }) {
+export default function Lightbox({ items, index, onIndex, onClose, labels, tools, noCount }: { items: LbItem[]; index: number; onIndex: (i: number) => void; onClose: () => void; labels: LbLabels; tools?: ReactNode; noCount?: boolean }) {
   const total = items.length
   const cur = items[index]
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -63,7 +63,7 @@ export default function Lightbox({ items, index, onIndex, onClose, labels, tools
     >
       <div className="fr-lb__bar">
         <span className="fr-lb__no" style={{ fontFamily: W }}>
-          {total > 1 && (
+          {total > 1 && !noCount && (
             <>
               {String(index + 1).padStart(2, '0')} <i>/ {total}</i>
             </>

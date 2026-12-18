@@ -44,7 +44,6 @@ export default function GalleryPage({ t, lang }: { t: Dict; lang: Lang }) {
   const join = path(lang, '/') + '#join'
   const [tab, setTab] = useState<GalTab>('all')
   const list = useMemo(() => (tab === 'all' ? GAL : GAL.filter((p) => p.tab === tab)), [tab])
-  const counts = useMemo(() => ({ all: GAL.length, forum: GAL.filter((p) => p.tab === 'forum').length, zone: GAL.filter((p) => p.tab === 'zone').length }), [])
 
   const [shown, setShown] = useState(STEP)
   const [width, setWidth] = useState(0)
@@ -142,15 +141,12 @@ export default function GalleryPage({ t, lang }: { t: Dict; lang: Lang }) {
               </h1>
               <p className="fg-meta">
                 <span>{t.fDatePlace}</span>
-                <span style={{ fontFamily: W }}>
-                  {counts.all.toLocaleString('ru-RU')} {r.gPhotos}
-                </span>
               </p>
             </div>
             <div className="fg-tabs" role="tablist" aria-label={r.gTitle}>
               {tabs.map((x) => (
                 <button key={x.k} type="button" role="tab" aria-selected={tab === x.k} className={'fg-tab' + (tab === x.k ? ' is-on' : '')} style={{ fontFamily: W }} onClick={() => pick(x.k)}>
-                  {x.label} <i>{counts[x.k]}</i>
+                  {x.label}
                 </button>
               ))}
             </div>
@@ -179,9 +175,7 @@ export default function GalleryPage({ t, lang }: { t: Dict; lang: Lang }) {
               </div>
             ))}
           </div>
-          <div ref={moreRef} className="fg-more fr-wrap" style={{ fontFamily: W }}>
-            {Math.min(shown, list.length)} <i>/ {list.length}</i>
-          </div>
+          <div ref={moreRef} className="fg-more" aria-hidden="true" />
         </section>
       </main>
 
@@ -193,6 +187,7 @@ export default function GalleryPage({ t, lang }: { t: Dict; lang: Lang }) {
           index={open}
           onIndex={setIndex}
           onClose={close}
+          noCount
           labels={{ close: r.galClose, prev: r.galPrev, next: r.galNext, download: r.galDownload, open: r.galOpen }}
           tools={
             <button type="button" className="fr-lb__dl" onClick={share} aria-label={copied ? r.gCopied : r.gShare}>
