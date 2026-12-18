@@ -2443,13 +2443,13 @@ button.fr-lb__dl {
   display: flex;
 }
 .fr-galcard__ph img {
-  width: 64px;
-  height: 64px;
+  width: 76px;
+  height: 76px;
   object-fit: cover;
   border: 2px solid #fff;
 }
 .fr-galcard__ph img + img {
-  margin-left: -18px;
+  margin-left: -20px;
 }
 .fr-galcard__txt {
   display: flex;
@@ -2458,7 +2458,7 @@ button.fr-lb__dl {
 }
 .fr-galcard__txt b {
   font-weight: 800;
-  font-size: clamp(15px, 1.2vw, 18px);
+  font-size: clamp(15px, 1.3vw, 20px);
   line-height: 1.1;
 }
 .fr-galcard__txt span {
